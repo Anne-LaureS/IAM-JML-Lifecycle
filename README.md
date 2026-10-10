@@ -4,6 +4,7 @@
 ![ActiveDirectory](https://img.shields.io/badge/Active%20Directory-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![Okta](https://img.shields.io/badge/Okta-007DC1?style=for-the-badge&logo=okta&logoColor=white)
 ![IAM](https://img.shields.io/badge/IAM-Identity%20Lifecycle-0d1117?style=for-the-badge)
+[![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
 
 Automatisation Joiner/Mover/Leaver (JML) sur Active Directory — la brique qui referme le cycle
 de vie identité que [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit)
@@ -323,3 +324,10 @@ repo.
 il faut créer manuellement chaque groupe (`Directory > Groups` dans la console Okta) avec
 exactement le même nom que son équivalent AD avant de synchroniser un département donné.
 | DeviceLost / DeviceFound | `Set-DeviceStatus.ps1` : active/désactive l'objet ordinateur AD | Hors périmètre | — | Okta ne gère pas les objets ordinateur AD ; la Devices API Okta couvre les appareils enrôlés MDM, un concept différent |
+
+---
+
+## 📜 Licence
+
+Publié sous licence [MIT](LICENSE) © 2026 Anne-LaureS : réutilisation libre, à condition de conserver la
+mention de copyright. Fourni « tel quel », sans garantie.
