@@ -14,8 +14,27 @@
     Si le matériel est rendu, aucune action sur le poste (le reformatage/la réattribution
     relèvent de l'ITAM, pas de ce script).
 
+    Preuve d'audit : chaque départ traité est horodaté (DisabledAt), attribué (PerformedBy : le
+    compte qui a fait le bind) et motivé (Reason). Si la date de l'évènement RH est connue
+    (-EventDate), le délai de traitement est mesuré (DelayHours) et comparé à la cible (-SlaHours,
+    24 h par défaut : désactivation sous 24 h des comptes qui partent). Hors -WhatIf, une ligne est
+    ajoutée au registre -EvidenceCsv, et la description AD du compte reprend date, heure, auteur
+    et motif.
+
     Ne lève jamais d'exception non interceptée : retourne toujours un objet résultat avec un
     Status, pour rester utilisable en boucle depuis Invoke-JMLBatch.ps1.
+
+.PARAMETER Reason
+    Motif du départ : « Fin de contrat » (défaut), « Rupture anticipée », « Disciplinaire » ou « Autre ».
+
+.PARAMETER EventDate
+    Date et heure de l'évènement RH (notification du départ). Sert à mesurer le délai.
+
+.PARAMETER SlaHours
+    Délai cible de désactivation, en heures (24 par défaut).
+
+.PARAMETER EvidenceCsv
+    Registre de preuve, complété à chaque départ traité hors -WhatIf (Leaver_Evidence.csv par défaut).
 
 .PARAMETER SamAccountName
     Identifiant du compte à désactiver.
@@ -41,6 +60,9 @@
 
 .EXAMPLE
     .\Disable-Leaver.ps1 -SamAccountName "afontaine" -AssetTag "LAPTOP-AFONTAINE" -EquipmentReturned:$false
+
+.EXAMPLE
+    .\Disable-Leaver.ps1 -SamAccountName "afontaine" -Reason "Rupture anticipée" -EventDate "2026-11-28 09:00"
 #>
 
 [CmdletBinding()]
@@ -58,6 +80,15 @@ param(
 
     [System.Management.Automation.PSCredential]$Credential,
 
+    [ValidateSet('Fin de contrat', 'Rupture anticipée', 'Disciplinaire', 'Autre')]
+    [string]$Reason = 'Fin de contrat',
+
+    [Nullable[datetime]]$EventDate,
+
+    [int]$SlaHours = 24,
+
+    [string]$EvidenceCsv = (Join-Path $PSScriptRoot 'Leaver_Evidence.csv'),
+
     [switch]$WhatIf
 )
 
@@ -65,6 +96,13 @@ $result = [PSCustomObject]@{
     SamAccountName = $SamAccountName
     GroupsRemoved  = ""
     DeviceAction   = ""
+    Reason         = $Reason
+    # PowerShell déballe un [Nullable[datetime]] : $EventDate est directement la date (pas de .Value).
+    EventDate      = if ($EventDate) { $EventDate.ToString('yyyy-MM-dd HH:mm') } else { "" }
+    DisabledAt     = ""
+    PerformedBy    = ""
+    DelayHours     = ""
+    SlaRespected   = ""
     Status         = "Failed"
     Error          = ""
 }
@@ -88,7 +126,16 @@ try {
     $result.GroupsRemoved = ($removedGroups -join "; ")
 
     Disable-ADAccount -Identity $SamAccountName -Server $Server -Credential $Credential -WhatIf:$WhatIf
-    Set-ADUser -Identity $SamAccountName -Description "Désactivé par JML le $(Get-Date -Format 'yyyy-MM-dd') - Leaver" -Server $Server -Credential $Credential -WhatIf:$WhatIf
+    $disabledAt = Get-Date
+    $result.DisabledAt  = $disabledAt.ToString('yyyy-MM-dd HH:mm:ss')
+    $result.PerformedBy = $Credential.UserName
+    if ($EventDate) {
+        $delay = [math]::Round(($disabledAt - $EventDate).TotalHours, 1)
+        $result.DelayHours   = $delay
+        $result.SlaRespected = if ($delay -le $SlaHours) { "Oui" } else { "Non" }
+    }
+    Set-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -WhatIf:$WhatIf `
+        -Description "Désactivé par JML le $($disabledAt.ToString('yyyy-MM-dd HH:mm')) par $($Credential.UserName) - Leaver ($Reason)"
 
     # Get-ADOrganizationalUnit lève une exception terminale (ADIdentityNotFoundException) pour
     # une identité introuvable, qui contourne -ErrorAction SilentlyContinue — un vrai try/catch
@@ -115,7 +162,17 @@ try {
     }
 
     $result.Status = if ($WhatIf) { "WhatIf" } else { "Success" }
+
+    # Registre de preuve : une ligne par départ réellement traité (jamais en -WhatIf).
+    if (-not $WhatIf) {
+        $csvEncoding = if ($PSVersionTable.PSVersion.Major -ge 6) { 'utf8BOM' } else { 'UTF8' }
+        $result | Select-Object SamAccountName, Reason, EventDate, DisabledAt, PerformedBy, DelayHours, SlaRespected, GroupsRemoved, DeviceAction |
+            Export-Csv $EvidenceCsv -NoTypeInformation -Encoding $csvEncoding -Append
+    }
+
     Write-Host "=== Leaver désactivé : $SamAccountName (groupes retirés: $($result.GroupsRemoved)) ===" -ForegroundColor Green
+    $sla = if ($result.SlaRespected) { " ; délai $($result.DelayHours) h, cible $SlaHours h : $($result.SlaRespected)" } else { "" }
+    Write-Host "    Preuve : $($result.DisabledAt) par $($result.PerformedBy), motif « $Reason »$sla" -ForegroundColor Green
 }
 catch {
     $result.Error = $_.Exception.Message

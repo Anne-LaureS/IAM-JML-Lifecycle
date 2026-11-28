@@ -13,6 +13,12 @@
     Colonnes attendues dans le CSV RH : ActionType (Joiner/Mover/Leaver/DeviceLost/DeviceFound),
     FirstName, LastName, Department, OldDepartment, NewDepartment, SamAccountName, AssetTag,
     EquipmentReturned — vides selon le type de ligne (voir sample-data/HR_Feed_Sample.csv).
+    Colonnes facultatives pour un Leaver : Reason (motif) et EventDate (date et heure de
+    l'évènement RH, pour mesurer le délai de désactivation).
+
+.PARAMETER RemoveUnjustifiedOnMover
+    Pour un Mover, retire aussi les accès non justifiés par le nouveau département (par défaut
+    ils sont seulement signalés « À revoir » dans le rapport).
 
 .PARAMETER HRFeedCsv
     CSV d'export RH en entrée.
@@ -43,6 +49,8 @@ param(
     [string]$GroupMappingJson = "department-group-mapping.json",
 
     [string]$OutputReportCsv = "JML_Run_Report_$(Get-Date -Format 'yyyy-MM-dd').csv",
+
+    [switch]$RemoveUnjustifiedOnMover,
 
     [switch]$WhatIf
 )
@@ -85,7 +93,8 @@ foreach ($row in $rows) {
         "Mover" {
             & (Join-Path $scriptDir "Update-Mover.ps1") `
                 -SamAccountName $row.SamAccountName -OldDepartment $row.OldDepartment -NewDepartment $row.NewDepartment `
-                -Server $Server -GroupMappingJson $GroupMappingJson -Credential $Credential -WhatIf:$WhatIf
+                -Server $Server -GroupMappingJson $GroupMappingJson -Credential $Credential `
+                -RemoveUnjustified:$RemoveUnjustifiedOnMover -WhatIf:$WhatIf
         }
         "Leaver" {
             $leaverParams = @{
@@ -98,6 +107,12 @@ foreach ($row in $rows) {
                 $leaverParams.AssetTag = $row.AssetTag
                 $leaverParams.EquipmentReturned = Convert-ToBool $row.EquipmentReturned
             }
+            # Colonnes facultatives de l'export RH : motif et date de l'évènement (mesure du délai).
+            if ($row.PSObject.Properties['Reason'] -and $row.Reason) {
+                $reason = $row.Reason.Trim()
+                $leaverParams.Reason = if ($reason -in 'Fin de contrat', 'Rupture anticipée', 'Disciplinaire') { $reason } else { 'Autre' }
+            }
+            if ($row.PSObject.Properties['EventDate'] -and $row.EventDate) { $leaverParams.EventDate = [datetime]$row.EventDate }
             & (Join-Path $scriptDir "Disable-Leaver.ps1") @leaverParams
         }
         "DeviceLost" {

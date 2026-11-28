@@ -9,6 +9,14 @@
     groupes réellement propres à l'ancien département sont retirés, ceux communs aux deux
     départements restent en place (évite un retrait/réajout inutile si un groupe est partagé).
 
+    Revue des accès non justifiés : le mapping ne retire que les groupes de l'ancien département.
+    Un accès obtenu autrement (rôle de validation, droit complémentaire demandé à part…) survit au
+    mouvement et se cumule avec les nouveaux droits, sans que personne ne le voie. Après le calcul,
+    le script liste les groupes applicatifs (-ReviewScope) que le compte détiendra encore et qui ne
+    sont pas prévus pour le nouveau département : UnjustifiedGroups. Par défaut ils sont
+    seulement signalés (« À revoir »), car ils peuvent avoir été demandés légitimement ; avec
+    -RemoveUnjustified, ils sont retirés.
+
     Ne lève jamais d'exception non interceptée : retourne toujours un objet résultat avec un
     Status, pour rester utilisable en boucle depuis Invoke-JMLBatch.ps1.
 
@@ -30,11 +38,22 @@
 .PARAMETER Credential
     Identifiants pour le bind AD. Si omis, demandés interactivement (Get-Credential).
 
+.PARAMETER ReviewScope
+    Expression régulière sur le DN des groupes à passer en revue (groupes applicatifs). Par
+    défaut : les groupes rangés sous OU=Applications.
+
+.PARAMETER RemoveUnjustified
+    Retire aussi les groupes non justifiés par le nouveau département, au lieu de les signaler.
+
 .PARAMETER WhatIf
     Simule l'exécution sans rien écrire dans l'annuaire.
 
 .EXAMPLE
     .\Update-Mover.ps1 -SamAccountName "afontaine" -OldDepartment "CRM" -NewDepartment "ERP"
+
+.EXAMPLE
+    # Simulation : quels accès un mouvement Paiements -> Tresorerie laisserait-il en place ?
+    .\Update-Mover.ps1 -SamAccountName "dfabre" -OldDepartment "Paiements" -NewDepartment "Tresorerie" -WhatIf
 #>
 
 [CmdletBinding()]
@@ -54,17 +73,23 @@ param(
 
     [System.Management.Automation.PSCredential]$Credential,
 
+    [string]$ReviewScope = 'OU=Applications,',
+
+    [switch]$RemoveUnjustified,
+
     [switch]$WhatIf
 )
 
 $result = [PSCustomObject]@{
-    SamAccountName = $SamAccountName
-    OldDepartment  = $OldDepartment
-    NewDepartment  = $NewDepartment
-    GroupsRemoved  = ""
-    GroupsAdded    = ""
-    Status         = "Failed"
-    Error          = ""
+    SamAccountName    = $SamAccountName
+    OldDepartment     = $OldDepartment
+    NewDepartment     = $NewDepartment
+    GroupsRemoved     = ""
+    GroupsAdded       = ""
+    UnjustifiedGroups = ""
+    UnjustifiedAction = ""
+    Status            = "Failed"
+    Error             = ""
 }
 
 try {
@@ -83,13 +108,30 @@ try {
     # identité introuvable, qui contourne -ErrorAction SilentlyContinue — un vrai try/catch est
     # nécessaire pour renvoyer un message clair plutôt que l'exception .NET brute.
     try {
-        $null = Get-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -ErrorAction Stop
+        $user = Get-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -Properties MemberOf -ErrorAction Stop
     } catch {
         throw "Compte introuvable : $SamAccountName"
     }
 
     $groupsToRemove = $oldGroups | Where-Object { $_ -and ($newGroups -notcontains $_) }
     $groupsToAdd    = $newGroups | Where-Object { $_ -and ($oldGroups -notcontains $_) }
+
+    # Revue : groupes applicatifs encore détenus après le mouvement et non prévus pour le nouveau
+    # département. Calculée sur l'état prévu (actuel - retirés + ajoutés), donc aussi en -WhatIf.
+    $appGroupsHeld = @($user.MemberOf | Where-Object { $_ -match $ReviewScope } |
+        ForEach-Object { ($_ -split ',')[0] -replace '^CN=', '' })
+    $unjustified = @($appGroupsHeld | Where-Object { $_ -notin $groupsToRemove -and $_ -notin $newGroups } | Sort-Object -Unique)
+    if ($unjustified) {
+        $result.UnjustifiedGroups = $unjustified -join "; "
+        if ($RemoveUnjustified) {
+            foreach ($group in $unjustified) {
+                Remove-ADPrincipalGroupMembership -Identity $SamAccountName -MemberOf $group -Server $Server -Credential $Credential -Confirm:$false -WhatIf:$WhatIf
+            }
+            $result.UnjustifiedAction = "Retirés"
+        } else {
+            $result.UnjustifiedAction = "À revoir"
+        }
+    }
 
     foreach ($group in $groupsToRemove) {
         Remove-ADPrincipalGroupMembership -Identity $SamAccountName -MemberOf $group -Server $Server -Credential $Credential -Confirm:$false -WhatIf:$WhatIf
@@ -105,6 +147,9 @@ try {
     $result.Status = if ($WhatIf) { "WhatIf" } else { "Success" }
 
     Write-Host "=== Mover $SamAccountName : $OldDepartment -> $NewDepartment (retiré: $($result.GroupsRemoved) / ajouté: $($result.GroupsAdded)) ===" -ForegroundColor Green
+    if ($unjustified) {
+        Write-Host "    Accès non justifiés par $NewDepartment ($($result.UnjustifiedAction)) : $($result.UnjustifiedGroups)" -ForegroundColor Yellow
+    }
 }
 catch {
     $result.Error = $_.Exception.Message

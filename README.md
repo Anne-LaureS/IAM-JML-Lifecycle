@@ -24,8 +24,8 @@ appartenance **temporaire** à un groupe à privilège (accès juste-à-temps), 
 | # | Script | Rôle | Sortie |
 |---|---|---|---|
 | — | [`New-Joiner.ps1`](New-Joiner.ps1) | Crée un compte et lui attribue son accès de base selon son département | Objet résultat (SamAccountName, mot de passe temporaire, groupes assignés) |
-| — | [`Update-Mover.ps1`](Update-Mover.ps1) | Retire les groupes de l'ancien département, ajoute ceux du nouveau | Objet résultat (groupes retirés/ajoutés) |
-| — | [`Disable-Leaver.ps1`](Disable-Leaver.ps1) | Retire tous les accès, désactive le compte, le déplace dans OU=Leavers | Objet résultat (groupes retirés, action matériel éventuelle) |
+| — | [`Update-Mover.ps1`](Update-Mover.ps1) | Retire les groupes de l'ancien département, ajoute ceux du nouveau, et signale (ou retire) les accès qui ne sont plus justifiés | Objet résultat (groupes retirés/ajoutés, accès non justifiés) |
+| — | [`Disable-Leaver.ps1`](Disable-Leaver.ps1) | Retire tous les accès, désactive le compte, le déplace dans OU=Leavers, et en garde la preuve (heure, auteur, motif, délai) | Objet résultat + ligne dans `Leaver_Evidence.csv` |
 | — | [`Set-DeviceStatus.ps1`](Set-DeviceStatus.ps1) | Active/désactive un objet ordinateur AD (perdu/retrouvé/non rendu) | Objet résultat (action, statut) |
 | — | [`Invoke-JMLBatch.ps1`](Invoke-JMLBatch.ps1) | Orchestrateur : lit un CSV RH et dispatche chaque ligne vers le script adapté | `JML_Run_Report_AAAA-MM-JJ.csv` |
 | — | [`Expand-LabApplications.ps1`](Expand-LabApplications.ps1) | Enrichit le lab AD : applications/rôles, comptes admin/service/dormants, groupes AGDLP, partages (voir la section dédiée) | Rapport `Expand-LabApplications_Report_AAAA-MM-JJ.csv` |
@@ -39,8 +39,8 @@ sert à traiter un lot — le cas réel d'un export RH périodique.
 ```
 Export RH (CSV) --> Invoke-JMLBatch.ps1 --dispatch par ActionType-->
     Joiner      --> New-Joiner.ps1       --> compte créé + accès de base
-    Mover       --> Update-Mover.ps1     --> accès mis à jour
-    Leaver      --> Disable-Leaver.ps1   --> compte désactivé, accès retiré
+    Mover       --> Update-Mover.ps1     --> accès mis à jour + accès non justifiés signalés
+    Leaver      --> Disable-Leaver.ps1   --> compte désactivé, accès retiré, preuve horodatée
                         │
                         └──► si matériel non rendu ──► Set-DeviceStatus.ps1 (NonRendu)
     DeviceLost  --> Set-DeviceStatus.ps1 (Perdu)
@@ -152,6 +152,44 @@ aucune tentative sur un objet ordinateur :
 simulation, rien modifié pour de vrai :
 
 ![Test WhatIf isolé](screenshots/test-whatif-isole.png)
+
+## 🔍 Mover sans cumul silencieux, Leaver avec preuve
+
+**Mover : revue des accès non justifiés.** Le mapping ne retire que les groupes de l'ancien
+département. Un accès obtenu autrement (un rôle de validation, un droit demandé à part) survit au
+mouvement et s'ajoute aux nouveaux droits, sans que personne ne le voie : c'est ainsi que se créent
+les cumuls de privilèges au fil des mobilités. `Update-Mover.ps1` liste donc, après le mouvement, les
+groupes applicatifs (`-ReviewScope`, par défaut ceux de `OU=Applications`) que le compte détiendra
+encore et qui ne sont pas prévus pour le nouveau département :
+
+- par défaut, ils sont **signalés** (`UnjustifiedAction = À revoir`) : ils ont pu être demandés
+  légitimement, et la décision revient au manager ou à la campagne de recertification ;
+- avec `-RemoveUnjustified` (ou `-RemoveUnjustifiedOnMover` sur l'orchestrateur), ils sont **retirés**.
+
+**Leaver : preuve horodatée.** `Disable-Leaver.ps1` enregistre l'heure exacte de la désactivation
+(`DisabledAt`), le compte qui l'a faite (`PerformedBy`) et le motif (`-Reason` : fin de contrat, rupture
+anticipée, disciplinaire, autre). Si la date de l'évènement RH est fournie (`-EventDate`), le délai est
+mesuré (`DelayHours`) et comparé à la cible (`-SlaHours`, **24 h** par défaut). Hors simulation, chaque
+départ ajoute une ligne au registre `Leaver_Evidence.csv` (non publié : trace d'exécution) et la
+description AD du compte reprend date, heure, auteur et motif. Dans un export RH, les colonnes
+facultatives `Reason` et `EventDate` sont transmises par `Invoke-JMLBatch.ps1`.
+
+Test en simulation sur deux comptes du lab :
+
+```powershell
+.\Update-Mover.ps1 -SamAccountName dfabre -OldDepartment Paiements -NewDepartment Tresorerie -WhatIf
+.\Disable-Leaver.ps1 -SamAccountName nperrin -Reason 'Rupture anticipée' -EventDate '2026-11-27 09:00' -WhatIf
+```
+
+![Mover avec revue des accès, Leaver avec preuve, en simulation](screenshots/mover-revue-leaver-preuve.png)
+
+- **Mover `dfabre` (Paiements → Trésorerie)** : le mapping retire `Paiements-Initiateur` et
+  `CoreBanking-Consultation` et ajoute `Tresorerie-FrontOffice`, mais `Paiements-Validateur` resterait en
+  place. La revue le signale « À revoir » : sans elle, dfabre arriverait en trésorerie en gardant le
+  droit de valider des paiements.
+- **Leaver `nperrin`** : motif « Rupture anticipée », évènement RH le 27/11 à 09:00, désactivation simulée
+  le 28/11 à 20:06 par `SOCIETY\Administrateur`, soit **35,1 h** : `SlaRespected = Non`, le dépassement de
+  la cible de 24 h est bien détecté. En simulation, aucun registre n'est écrit.
 
 ## 🏦 Enrichissement du lab AD (univers bancaire)
 
