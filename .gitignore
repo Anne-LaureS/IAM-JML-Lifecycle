@@ -2,3 +2,6 @@
 # JML_Run_Report.csv (sans date) reste suivi : c'est l'exemple du README.
 Expand-LabApplications_Report_*.csv
 JML_Run_Report_20*.csv
+
+# Registre de preuve des départs (Disable-Leaver.ps1) : trace d'exécution, ne pas publier.
+Leaver_Evidence.csv
