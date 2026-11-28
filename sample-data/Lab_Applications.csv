@@ -39,3 +39,9 @@ DevOps,Application Chaîne de développement et déploiement,Dev-Standard,Rôle 
 DevOps,Application Chaîne de développement et déploiement,Dev-Admin,Rôle Administrateur DevOps - accès complet aux pipelines et environnements
 Helpdesk,Application Support utilisateurs N1/N2,Helpdesk-Standard,Rôle Utilisateur Helpdesk - traitement des tickets
 Helpdesk,Application Support utilisateurs N1/N2,Helpdesk-Admin,Rôle Administrateur Helpdesk - accès complet
+IAM-Portail,Portail IAM - demandes et attribution des accès,IAM-Provisioning,Rôle Provisioning IAM - attribution des accès demandés
+IAM-Portail,Portail IAM - demandes et attribution des accès,IAM-CreationComptes,Rôle Création de comptes IAM - création des comptes utilisateurs
+IAM-Portail,Portail IAM - demandes et attribution des accès,IAM-ApprobateurAcces,Rôle Approbateur IAM - validation des demandes d'accès
+ERP,Application ERP,ERP-ModificationTiers,Rôle Modification des tiers ERP - modification des coordonnées bancaires des fournisseurs
+ITSM,Application Gestion des services IT,ITSM-Deploiement,Rôle Déploiement ITSM - mise en production des changements
+ITSM,Application Gestion des services IT,ITSM-ApprobateurChangement,Rôle Approbateur des changements ITSM - validation des changements (CAB)

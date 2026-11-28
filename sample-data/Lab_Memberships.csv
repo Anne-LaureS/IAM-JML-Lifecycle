@@ -37,3 +37,14 @@ slopes,Achats,Achats-Manager,A15
 slopes,Comptabilite,Comptabilite-Approbateur,A15
 croussel,CRM,CRM-Manager,
 gfleury,ERP,ERP-Approbateur,
+lgaillard,IAM-Portail,IAM-Provisioning,
+mleroy,IAM-Portail,IAM-Provisioning,
+zpetit,IAM-Portail,IAM-CreationComptes,
+gfleury,IAM-Portail,IAM-ApprobateurAcces,
+lgaillard,IAM-Portail,IAM-ApprobateurAcces,A17 SoD A2 : attribue et approuve les acces
+zpetit,IAM-Portail,IAM-ApprobateurAcces,A18 SoD A7 : cree des comptes et approuve les acces
+gfleury,ERP,ERP-ModificationTiers,A19 SoD A3 : modifie les coordonnees bancaires et approuve
+mkaci,ITSM,ITSM-Deploiement,A20 SoD A5 : deploie et approuve les changements
+prenard,ITSM,ITSM-Deploiement,
+mkaci,ITSM,ITSM-ApprobateurChangement,
+naubert,ITSM,ITSM-ApprobateurChangement,
