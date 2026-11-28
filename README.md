@@ -188,6 +188,23 @@ Test en simulation sur deux comptes du lab :
   `CoreBanking-Consultation` et ajoute `Tresorerie-FrontOffice`, mais `Paiements-Validateur` resterait en
   place. La revue le signale « À revoir » : sans elle, dfabre arriverait en trésorerie en gardant le
   droit de valider des paiements.
+
+**Du signalement à la décision.** Dans le rapport du batch, `Invoke-JMLBatch.ps1` écrit pour chaque
+mover des colonnes structurées : `OldDepartment`, `NewDepartment`, `UnjustifiedGroups`,
+`UnjustifiedAction` et `EventDate`. La micro-certification d'IAM-Access-Recertification
+([`New-MoverMicroCertification.ps1`](https://github.com/Anne-LaureS/IAM-Access-Recertification/blob/main/New-MoverMicroCertification.ps1))
+les lit pour faire décider chaque accès « À revoir » par le propriétaire de l'application, sous 5
+jours, sans attendre la prochaine campagne. `-Credential` permet de lancer le batch sans saisie
+(exécution planifiée).
+
+```powershell
+.\Invoke-JMLBatch.ps1 -HRFeedCsv .\sample-data\HR_Feed_Mover_Revue.csv -OutputReportCsv .\sample-data\JML_Run_Report_Mover_Revue.csv -WhatIf
+```
+
+Sur le lab, en simulation ([`HR_Feed_Mover_Revue.csv`](sample-data/HR_Feed_Mover_Revue.csv) →
+[`JML_Run_Report_Mover_Revue.csv`](sample-data/JML_Run_Report_Mover_Revue.csv)) : `mchevalier` (Crédit
+vers Risques) garderait `Credit-Decisionnaire`, `jmasson` (Agences vers Back-Office) garderait
+`KYC-Validateur`. Les deux sont signalés « À revoir », puis mis en micro-certification.
 - **Leaver `nperrin`** : motif « Rupture anticipée », évènement RH le 27/11 à 09:00, désactivation simulée
   le 28/11 à 20:06 par `SOCIETY\Administrateur`, soit **35,1 h** : `SlaRespected = Non`, le dépassement de
   la cible de 24 h est bien détecté. En simulation, aucun registre n'est écrit.

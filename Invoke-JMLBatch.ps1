@@ -35,6 +35,10 @@
 .PARAMETER WhatIf
     Simule l'exécution sans rien écrire dans l'annuaire (transmis à chaque script appelé).
 
+.PARAMETER Credential
+    Identifiants du bind AD, pour une exécution sans saisie (planifiée). Demandés une seule fois
+    au démarrage si omis.
+
 .EXAMPLE
     .\Invoke-JMLBatch.ps1 -HRFeedCsv .\sample-data\HR_Feed_Sample.csv
 #>
@@ -52,7 +56,9 @@ param(
 
     [switch]$RemoveUnjustifiedOnMover,
 
-    [switch]$WhatIf
+    [switch]$WhatIf,
+
+    [System.Management.Automation.PSCredential]$Credential
 )
 
 if (-not (Test-Path $HRFeedCsv)) {
@@ -68,7 +74,7 @@ $csvEncoding = if ($PSVersionTable.PSVersion.Major -ge 6) { 'utf8BOM' } else { '
 $rows = Import-Csv $HRFeedCsv
 Write-Host "Lignes RH chargées : $($rows.Count)"
 
-$Credential = Get-Credential -Message "Identifiants pour le bind sur $Server (utilisés pour toutes les lignes du batch)"
+if (-not $Credential) { $Credential = Get-Credential -Message "Identifiants pour le bind sur $Server (utilisés pour toutes les lignes du batch)" }
 
 $scriptDir = $PSScriptRoot
 $report = [System.Collections.ArrayList]::new()
@@ -141,6 +147,13 @@ foreach ($row in $rows) {
         # joiner — il reste visible uniquement dans la sortie console de New-Joiner.ps1.
         Detail         = (($itemResult | Select-Object -Property * -ExcludeProperty Status, Error, SamAccountName, FirstName, LastName, TempPassword | Out-String).Trim() -replace '\s+', ' ')
         Error          = $itemResult.Error
+        # Mover : colonnes structurées, lues par la micro-certification (IAM-Access-Recertification,
+        # New-MoverMicroCertification.ps1) pour faire revoir les accès qui survivent au mouvement.
+        OldDepartment     = $row.OldDepartment
+        NewDepartment     = $row.NewDepartment
+        UnjustifiedGroups = $itemResult.UnjustifiedGroups
+        UnjustifiedAction = $itemResult.UnjustifiedAction
+        EventDate         = if ($row.PSObject.Properties['EventDate']) { $row.EventDate } else { '' }
     })
 }
 
