@@ -250,12 +250,12 @@ manque est créé, rien n'est supprimé ni écrasé.
 
 | Élément | Volume | Source |
 |---|---|---|
-| Applications (OU) et rôles (groupes) | 12 nouvelles OU, 40 groupes-rôles → **20 applications** au total | `Lab_Applications.csv` |
+| Applications (OU) et rôles (groupes) | 13 nouvelles OU, 46 groupes-rôles → **21 applications** au total (dont `IAM-Portail` et 2 rôles `ERP`/`ITSM` ajoutés pour les archétypes SoD, voir plus bas) | `Lab_Applications.csv` |
 | Utilisateurs « métier » | **55 joiners** dans 15 nouveaux départements (Agences, Crédit, Conformité, Paiements, Trésorerie, Back-Office, Risques, Monétique, Audit interne, Direction, IT, Sécurité, Helpdesk, Développeurs, Achats) | `HR_Feed_Banque.csv` + `department-group-mapping.json` |
 | Comptes spéciaux | 7 comptes admin (`adm-*`, dans `OU=Admins`), 4 comptes de service (`svc-*`), 6 comptes dormants/orphelins | `Lab_Accounts.csv` |
 | Groupes AGDLP | 15 groupes `G-<Département>`, 7 profils `G-ROLE-*` (admins), 12 groupes domaine local `R-SHARE-*` | `Lab_Groups.csv`, `Lab_Nesting.csv` |
 | Partages réels | 12 dossiers partagés dont les permissions pointent sur les `R-SHARE-*` | `Lab_Shares.csv` |
-| Anomalies volontaires | 16 scénarios (SoD, cumul d'admins, mover mal traité, rôles vides, leaver sans matériel, comptes dormants, accès indirect via groupe imbriqué) | [`Lab_ANOMALIES.md`](sample-data/Lab_ANOMALIES.md) |
+| Anomalies volontaires | 20 scénarios (SoD, cumul d'admins, mover mal traité, rôles vides, leaver sans matériel, comptes dormants, accès indirect via groupe imbriqué) | [`Lab_ANOMALIES.md`](sample-data/Lab_ANOMALIES.md) |
 
 Les 21 comptes de démo de LDAP-App-Role-Audit ont été **fusionnés** dans `OU=Utilisateurs`
 (une seule OU d'identités, comme en entreprise). `OU=Utilisateurs-Test` ne garde que les comptes
@@ -266,6 +266,21 @@ de test jetables (scénarios de bind, compte du coffre-fort).
 ![Propriétés de l'OU Credit : la description est posée par le script](screenshots/lab-ou-credit-proprietes.png)
 
 ![OU=Utilisateurs après fusion : joiners, comptes de démo et comptes spéciaux](screenshots/lab-utilisateurs-fusion.png)
+
+### Rôles ajoutés pour les archétypes SoD
+
+Quatre archétypes de séparation des tâches n'avaient aucun exemple dans le lab. Six rôles ont été
+ajoutés aux données (`Lab_Applications.csv`, `Lab_Memberships.csv`) et créés avec les étapes `Apps` et
+`Memberships`, dont quatre cumuls de démonstration (anomalies A17 à A20) :
+
+| Archétype | Rôles | Cumul de démonstration |
+|---|---|---|
+| Attribuer un accès vs approuver la demande | `IAM-Provisioning`, `IAM-ApprobateurAcces` | `lgaillard` (A17) |
+| Créer des comptes vs approuver leurs accès | `IAM-CreationComptes`, `IAM-ApprobateurAcces` | `zpetit` (A18) |
+| Modifier des données de référence vs valider | `ERP-ModificationTiers`, `ERP-Approbateur` | `gfleury` (A19) |
+| Déployer vs approuver un changement | `ITSM-Deploiement`, `ITSM-ApprobateurChangement` | `mkaci` (A20) |
+
+![Création de l'OU IAM-Portail, des 6 rôles et des 11 appartenances](screenshots/roles-archetypes-creation.png)
 
 ### La chaîne AGDLP (Compte → Global → Domaine local → Permission)
 
