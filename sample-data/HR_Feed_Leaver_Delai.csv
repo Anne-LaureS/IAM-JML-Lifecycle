@@ -1,0 +1,5 @@
+﻿ActionType,FirstName,LastName,Department,OldDepartment,NewDepartment,SamAccountName,AssetTag,EquipmentReturned,Reason,EventDate
+Joiner,Test,Delaiok,CRM,,,,,,,
+Joiner,Test,Delaiko,RH,,,,,,,
+Leaver,,,,,,tdelaiok,,,Fin de contrat,2026-11-28 18:00
+Leaver,,,,,,tdelaiko,,,Rupture anticipée,2026-11-26 09:00

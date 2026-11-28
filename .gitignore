@@ -4,4 +4,5 @@ Expand-LabApplications_Report_*.csv
 JML_Run_Report_20*.csv
 
 # Registre de preuve des départs (Disable-Leaver.ps1) : trace d'exécution, ne pas publier.
-Leaver_Evidence.csv
+/Leaver_Evidence.csv
+# (l'exemple publié est sample-data/Leaver_Evidence.csv)

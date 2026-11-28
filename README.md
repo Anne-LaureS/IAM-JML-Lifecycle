@@ -191,6 +191,28 @@ Test en simulation sur deux comptes du lab :
   le 28/11 à 20:06 par `SOCIETY\Administrateur`, soit **35,1 h** : `SlaRespected = Non`, le dépassement de
   la cible de 24 h est bien détecté. En simulation, aucun registre n'est écrit.
 
+**Départs réels mesurés contre la cible de 24 h.** Pour alimenter l'indicateur de délai, deux départs ont
+été traités pour de vrai dans le lab, sur deux comptes de test créés par le même lot
+([`sample-data/HR_Feed_Leaver_Delai.csv`](sample-data/HR_Feed_Leaver_Delai.csv)) :
+
+```powershell
+.\Invoke-JMLBatch.ps1 -HRFeedCsv .\sample-data\HR_Feed_Leaver_Delai.csv -OutputReportCsv .\JML_Run_Report_Delai.csv
+```
+
+![Deux départs traités, preuve et délai mesurés (mots de passe temporaires masqués)](screenshots/leaver-delai-preuve.png)
+
+| Compte | Motif | Évènement RH | Désactivé le | Délai | Cible 24 h |
+|---|---|---|---|---|---|
+| `tdelaiok` | Fin de contrat | 28/11 18:00 | 28/11 20:47 | 2,8 h | respectée |
+| `tdelaiko` | Rupture anticipée | 26/11 09:00 | 28/11 20:47 | 59,8 h | dépassée |
+
+Les dates d'évènement RH sont fixées dans l'export de test pour produire les deux cas ; la
+désactivation, elle, est réelle. Le registre produit est publié comme exemple :
+[`sample-data/Leaver_Evidence.csv`](sample-data/Leaver_Evidence.csv) (le registre de travail, à la
+racine, reste exclu de git). Il alimente l'indicateur « Départs traités sous 24 h » du
+[dashboard](https://anne-laures.github.io/IAM-Governance-Roadmap/). Rapport du lot :
+[`JML_Run_Report_Delai.csv`](JML_Run_Report_Delai.csv), sans mot de passe temporaire.
+
 ## 🏦 Enrichissement du lab AD (univers bancaire)
 
 Le lab initial (21 comptes, 8 applications) a permis de valider chaque outil séparément. Pour les
