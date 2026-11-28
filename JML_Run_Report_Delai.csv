@@ -1,0 +1,5 @@
+﻿"ActionType","FirstName","LastName","SamAccountName","AssetTag","Status","Detail","Error"
+"Joiner","Test","Delaiok","tdelaiok","","Success","Department GroupsAssigned ---------- -------------- CRM CRM-Lecture",""
+"Joiner","Test","Delaiko","tdelaiko","","Success","Department GroupsAssigned ---------- -------------- RH RH-Standard",""
+"Leaver","","","tdelaiok","","Success","GroupsRemoved : CRM-Lecture DeviceAction : Reason : Fin de contrat EventDate : 2026-11-28 18:00 DisabledAt : 2026-11-28 20:47:00 PerformedBy : SOCIETY\Administrateur DelayHours : 2,8 SlaRespected : Oui",""
+"Leaver","","","tdelaiko","","Success","GroupsRemoved : RH-Standard DeviceAction : Reason : Rupture anticipée EventDate : 2026-11-26 09:00 DisabledAt : 2026-11-28 20:47:01 PerformedBy : SOCIETY\Administrateur DelayHours : 59,8 SlaRespected : Non",""
