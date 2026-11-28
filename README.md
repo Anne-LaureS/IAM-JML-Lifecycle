@@ -28,6 +28,7 @@ appartenance **temporaire** à un groupe à privilège (accès juste-à-temps), 
 | — | [`Disable-Leaver.ps1`](Disable-Leaver.ps1) | Retire tous les accès, désactive le compte, le déplace dans OU=Leavers, et en garde la preuve (heure, auteur, motif, délai) | Objet résultat + ligne dans `Leaver_Evidence.csv` |
 | — | [`Set-DeviceStatus.ps1`](Set-DeviceStatus.ps1) | Active/désactive un objet ordinateur AD (perdu/retrouvé/non rendu) | Objet résultat (action, statut) |
 | — | [`Invoke-JMLBatch.ps1`](Invoke-JMLBatch.ps1) | Orchestrateur : lit un CSV RH et dispatche chaque ligne vers le script adapté | `JML_Run_Report_AAAA-MM-JJ.csv` |
+| — | [`Get-ProvisioningCatalog.ps1`](Get-ProvisioningCatalog.ps1) | Recense, par application, comment les accès sont attribués et retirés, et la priorité de convergence | `Provisioning_Catalog.csv` |
 | — | [`Expand-LabApplications.ps1`](Expand-LabApplications.ps1) | Enrichit le lab AD : applications/rôles, comptes admin/service/dormants, groupes AGDLP, partages (voir la section dédiée) | Rapport `Expand-LabApplications_Report_AAAA-MM-JJ.csv` |
 
 Les 4 premiers scripts sont indépendants et directement utilisables un par un (paramètres
@@ -212,6 +213,39 @@ désactivation, elle, est réelle. Le registre produit est publié comme exemple
 racine, reste exclu de git). Il alimente l'indicateur « Départs traités sous 24 h » du
 [dashboard](https://anne-laures.github.io/IAM-Governance-Roadmap/). Rapport du lot :
 [`JML_Run_Report_Delai.csv`](JML_Run_Report_Delai.csv), sans mot de passe temporaire.
+
+## 🗂️ Catalogue de provisioning
+
+Pour chaque application : comment un accès est-il attribué, comment est-il retiré, et faut-il le faire
+évoluer ? [`Get-ProvisioningCatalog.ps1`](Get-ProvisioningCatalog.ps1) ne demande aucune déclaration :
+il déduit la réponse de l'audit des rôles et de [`department-group-mapping.json`](department-group-mapping.json),
+c'est-à-dire de ce que le cycle JML fait réellement. Sans accès à l'annuaire, sous Windows PowerShell
+5.1 ou PowerShell 7.
+
+```powershell
+.\Get-ProvisioningCatalog.ps1
+```
+
+| Question | Règle |
+|---|---|
+| Attribution | Un rôle du mapping est attribué **automatiquement** à l'arrivée et recalculé au mouvement ; tout autre rôle est attribué **manuellement**, sur demande. L'application est Automatique, Mixte ou Manuelle selon ses attributions réelles. |
+| Retrait au départ | Automatique pour toute application gérée par des groupes de l'annuaire : `Disable-Leaver.ps1` retire tous les groupes. |
+| Retrait au mouvement | Automatique pour les rôles du mapping ; les autres sont signalés « à revoir » par `Update-Mover.ps1`. |
+| Priorité de convergence | **Haute** : application Très élevé majoritairement manuelle. **Moyenne** : autre application Très élevé, ou Élevé majoritairement manuelle. **Basse** : le reste. La criticité vient d'[IAM-Access-Recertification](https://github.com/Anne-LaureS/IAM-Access-Recertification). |
+
+Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **21 applications recensées sur 21**,
+**67 % des attributions automatiques** (118 sur 176).
+
+| Constat | Applications |
+|---|---|
+| Entièrement manuelle | `IAM-Portail` : aucun rôle de département, les 6 attributions sont demandées une à une |
+| Majoritairement manuelle | `ITSM` (33 % automatique), `Comptabilite` (43 %) |
+| Priorité moyenne de convergence | les 6 applications Très élevé (`CoreBanking`, `Credit`, `KYC-LCBFT`, `Monetique`, `Paiements-SEPA`, `Tresorerie-Marches`), plus `IAM-Portail`, `ITSM`, `Comptabilite` |
+| Priorité haute | aucune : les applications Très élevé sont toutes majoritairement automatiques (62 à 87 %) |
+
+Le retrait au départ est automatique partout ; c'est le retrait au **mouvement** qui dépend de la revue
+pour les rôles manuels. Les rôles d'administration et d'approbation ne sont jamais dans le mapping : ils
+restent manuels par construction, et c'est voulu (moindre privilège).
 
 ## 🏦 Enrichissement du lab AD (univers bancaire)
 
