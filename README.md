@@ -25,8 +25,8 @@ appartenance **temporaire** à un groupe à privilège (accès juste-à-temps), 
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
-flowchart TB
+%%{init: {"flowchart":{"wrappingWidth":220}}}%%
+flowchart LR
   R["❓ Arrivées, mobilités, départs<br/>traités à la main : accès en trop,<br/>comptes de partis encore actifs"]:::risk
   RH["Export RH<br/>CSV périodique"]:::jml
   B["Invoke-JMLBatch<br/>une action par ligne"]:::jml
