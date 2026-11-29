@@ -46,6 +46,8 @@
     .\New-Joiner.ps1 -FirstName "Alice" -LastName "Fontaine" -Department "CRM"
 #>
 
+# Le mot de passe temporaire existe en clair : l'opérateur doit le communiquer au nouvel arrivant.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Mot de passe temporaire à communiquer, changé à la première connexion')]
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
@@ -67,6 +69,10 @@ param(
 
     [switch]$WhatIf
 )
+
+# Toute erreur arrête le script : plusieurs commandes du module ActiveDirectory signalent un échec
+# (droits insuffisants, par exemple) sans interrompre le script, qui annoncerait alors un succès.
+$ErrorActionPreference = 'Stop'
 
 function Remove-Diacritics {
     param([string]$Text)
@@ -90,23 +96,35 @@ function Get-CandidateSamAccountName {
     return ($first + $last).ToLowerInvariant()
 }
 
+function Get-SecureRandomIndex([int]$Maximum) {
+    # Tirage uniforme dans [0, Maximum) par le générateur cryptographique du système : Get-Random
+    # (System.Random) est prévisible et ne convient pas à un mot de passe.
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $bytes = New-Object byte[] 4
+        $limit = [uint32]::MaxValue - ([uint32]::MaxValue % [uint32]$Maximum)   # sans biais de modulo
+        do { $rng.GetBytes($bytes); $value = [BitConverter]::ToUInt32($bytes, 0) } while ($value -ge $limit)
+        [int]($value % [uint32]$Maximum)
+    } finally { $rng.Dispose() }
+}
+
 function New-RandomPassword {
-    # Mot de passe temporaire respectant la complexité AD par défaut (3 des 4 catégories) :
-    # au moins 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial, 14 caractères.
+    # Mot de passe temporaire de 14 caractères, les 4 catégories toujours présentes (complexité AD
+    # par défaut respectée). À changer à la première connexion.
     $upper   = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
     $lower   = 'abcdefghijkmnpqrstuvwxyz'
     $digits  = '23456789'
     $special = '!@#$%^&*-_+='
     $all = $upper + $lower + $digits + $special
-    $required = @(
-        $upper[(Get-Random -Maximum $upper.Length)]
-        $lower[(Get-Random -Maximum $lower.Length)]
-        $digits[(Get-Random -Maximum $digits.Length)]
-        $special[(Get-Random -Maximum $special.Length)]
-    )
-    $rest = 1..10 | ForEach-Object { $all[(Get-Random -Maximum $all.Length)] }
-    $chars = @($required + $rest) | Sort-Object { Get-Random }
-    return -join $chars
+    $chars = [System.Collections.Generic.List[char]]::new()
+    foreach ($set in $upper, $lower, $digits, $special) { $chars.Add($set[(Get-SecureRandomIndex $set.Length)]) }
+    while ($chars.Count -lt 14) { $chars.Add($all[(Get-SecureRandomIndex $all.Length)]) }
+    # Mélange de Fisher-Yates : les 4 caractères imposés ne restent pas en tête.
+    for ($i = $chars.Count - 1; $i -gt 0; $i--) {
+        $j = Get-SecureRandomIndex ($i + 1)
+        $tmp = $chars[$i]; $chars[$i] = $chars[$j]; $chars[$j] = $tmp
+    }
+    -join $chars
 }
 
 $result = [PSCustomObject]@{

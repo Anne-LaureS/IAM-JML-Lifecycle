@@ -80,6 +80,10 @@ param(
     [switch]$WhatIf
 )
 
+# Toute erreur arrête le script : plusieurs commandes du module ActiveDirectory signalent un échec
+# (droits insuffisants, par exemple) sans interrompre le script, qui annoncerait alors un succès.
+$ErrorActionPreference = 'Stop'
+
 $result = [PSCustomObject]@{
     SamAccountName    = $SamAccountName
     OldDepartment     = $OldDepartment

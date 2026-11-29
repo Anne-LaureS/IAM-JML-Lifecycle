@@ -70,6 +70,8 @@
     .\Expand-LabApplications.ps1 -Step Apps -WhatIf
 #>
 
+# Le bloc distant de l'étape Shares reçoit ses valeurs par param() : l'analyseur le signale à tort.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseUsingScopeModifierInNewRunspaces', '', Justification = 'Valeurs passées par -ArgumentList et param()')]
 [CmdletBinding()]
 param(
     [ValidateSet('Apps', 'Computers', 'MergeUsers', 'Birthright', 'Accounts', 'Memberships', 'Groups', 'Nesting', 'Shares', 'All')]
@@ -125,17 +127,33 @@ catch {
 $adArgs = @{ Server = $Server; Credential = $Credential }
 if (-not $ShareServer) { $ShareServer = $Server }
 
+function Get-SecureRandomIndex([int]$Maximum) {
+    # Générateur cryptographique (Get-Random est prévisible), tirage sans biais de modulo.
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $bytes = New-Object byte[] 4
+        $limit = [uint32]::MaxValue - ([uint32]::MaxValue % [uint32]$Maximum)
+        do { $rng.GetBytes($bytes); $value = [BitConverter]::ToUInt32($bytes, 0) } while ($value -ge $limit)
+        [int]($value % [uint32]$Maximum)
+    } finally { $rng.Dispose() }
+}
+
 function New-RandomPassword {
+    # 16 caractères, les 4 catégories toujours présentes, mélange de Fisher-Yates ; renvoyé en SecureString.
     $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; $lower = 'abcdefghijkmnpqrstuvwxyz'
     $digits = '23456789'; $special = '!@#$%^&*-_+='
     $all = $upper + $lower + $digits + $special
-    $chars = @(
-        $upper[(Get-Random -Maximum $upper.Length)]
-        $lower[(Get-Random -Maximum $lower.Length)]
-        $digits[(Get-Random -Maximum $digits.Length)]
-        $special[(Get-Random -Maximum $special.Length)]
-    ) + (1..12 | ForEach-Object { $all[(Get-Random -Maximum $all.Length)] })
-    -join ($chars | Sort-Object { Get-Random })
+    $chars = [System.Collections.Generic.List[char]]::new()
+    foreach ($set in $upper, $lower, $digits, $special) { $chars.Add($set[(Get-SecureRandomIndex $set.Length)]) }
+    while ($chars.Count -lt 16) { $chars.Add($all[(Get-SecureRandomIndex $all.Length)]) }
+    for ($i = $chars.Count - 1; $i -gt 0; $i--) {
+        $j = Get-SecureRandomIndex ($i + 1)
+        $tmp = $chars[$i]; $chars[$i] = $chars[$j]; $chars[$j] = $tmp
+    }
+    $secure = New-Object System.Security.SecureString
+    foreach ($c in $chars) { $secure.AppendChar($c) }
+    $chars.Clear(); $secure.MakeReadOnly()
+    $secure
 }
 
 $report = [System.Collections.Generic.List[object]]::new()
@@ -242,12 +260,12 @@ if ($Step -in 'Accounts', 'All') {
                 Add-Result 'Accounts' $row.SamAccountName 'Exists'
                 continue
             }
-            $pwd = ConvertTo-SecureString (New-RandomPassword) -AsPlainText -Force
+            $accountPassword = New-RandomPassword
             New-ADUser -Name "$($row.FirstName) $($row.LastName) ($($row.SamAccountName))" `
                 -GivenName $row.FirstName -Surname $row.LastName -SamAccountName $row.SamAccountName `
                 -UserPrincipalName "$($row.SamAccountName)@$UpnSuffix" -Path $(if ($row.TargetOU) { $row.TargetOU } else { $AccountsOU }) `
                 -Department $row.Department -Description $row.Description `
-                -AccountPassword $pwd -Enabled ($row.Enabled -eq 'true') @adArgs -WhatIf:$WhatIf
+                -AccountPassword $accountPassword -Enabled ($row.Enabled -eq 'true') @adArgs -WhatIf:$WhatIf
             Add-Result 'Accounts' $row.SamAccountName $(if ($WhatIf) { 'WhatIf' } else { 'Created' }) $row.Description
         }
         catch { Add-Result 'Accounts' $row.SamAccountName 'Failed' $_.Exception.Message }
