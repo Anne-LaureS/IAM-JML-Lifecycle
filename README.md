@@ -1,6 +1,7 @@
 # 🔄 IAM JML Lifecycle
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Anne-LaureS/IAM-JML-Lifecycle/tests.yml?branch=main&style=for-the-badge&label=Tests%205.1%20%C2%B7%207&logo=githubactions&logoColor=white)](https://github.com/Anne-LaureS/IAM-JML-Lifecycle/actions/workflows/tests.yml)
 ![ActiveDirectory](https://img.shields.io/badge/Active%20Directory-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![Okta](https://img.shields.io/badge/Okta-007DC1?style=for-the-badge&logo=okta&logoColor=white)
 ![IAM](https://img.shields.io/badge/IAM-Identity%20Lifecycle-0d1117?style=for-the-badge)
@@ -386,6 +387,28 @@ Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après*
 - La chaîne AGDLP (partages) n'est vérifiée par aucun outil du portfolio : c'est une base réaliste,
   pas une anomalie.
 
+## ✅ Tests
+
+Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
+PowerShell 5.1 et sous PowerShell 7**. L'annuaire n'est pas joignable depuis GitHub Actions : les
+tests le remplacent par un annuaire en mémoire (comptes, groupes, OU, postes) et par des doublures
+des commandes du module `ActiveDirectory`. Chaque commande peut être mise en échec, y compris par
+une erreur « non bloquante », comme le module en produit réellement.
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| [`Lifecycle.Tests.ps1`](tests/Lifecycle.Tests.ps1) | **Joiner** : convention de nommage (accents retirés), homonymes (`jdupont3`), accès du département, mot de passe temporaire (14 caractères, 4 catégories, générateur cryptographique), département absent du mapping, `-WhatIf`, aucun groupe attribué si la création est refusée. **Mover** : ancien accès retiré, nouveau ajouté, accès commun gardé, accès applicatif non justifié signalé ou retiré (`-RemoveUnjustified`), compte introuvable, échec d'un ajout. **Leaver** : compte désactivé en premier, groupes retirés, déplacement en `OU=Leavers` (créée au besoin), preuve avec délai et cible de 24 h, poste non rendu désactivé, aucune preuve si la désactivation ou un retrait échoue, `-WhatIf`. **Postes** et **lot RH** : chaque ligne vers le bon script, type d'action inconnu signalé sans arrêter le lot, colonnes Mover pour la micro-certification, mot de passe temporaire absent du rapport |
+| [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | Le catalogue de provisioning, rejoué à partir de l'audit des rôles (LDAP-App-Role-Audit) et de la criticité (IAM-Access-Recertification), reproduit exactement [`Provisioning_Catalog.csv`](Provisioning_Catalog.csv) |
+| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM |
+
+Les scripts de synchronisation Okta (V2) ne sont pas couverts.
+
+```powershell
+Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -SkipPublisherCheck
+Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser
+Invoke-Pester .\tests   # LDAP-App-Role-Audit et IAM-Access-Recertification clonés à côté pour le catalogue
+```
+
 ## 🔐 Sécurité & précautions
 
 - Comptes créés dans `OU=Utilisateurs,DC=society,DC=local` — une OU d'identités unique, distincte de
@@ -399,16 +422,23 @@ Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après*
   (création de compte, pose de mot de passe) le module AD est l'outil réellement utilisé en
   entreprise pour ce cas, plus sûr qu'un `ModifyRequest` LDAP brut avec mot de passe encodé
   manuellement en UTF-16LE.
-- Mot de passe temporaire généré aléatoirement (respect de la complexité AD par défaut),
-  `ChangePasswordAtLogon` forcé — jamais de mot de passe fixe/prévisible. Affiché uniquement
+- Mot de passe temporaire de 14 caractères tiré par le générateur cryptographique du système
+  (jamais `Get-Random`, prévisible), les 4 catégories toujours présentes, `ChangePasswordAtLogon`
+  forcé — jamais de mot de passe fixe/prévisible. Affiché uniquement
   dans la sortie console de `New-Joiner.ps1` (à communiquer directement à la personne
   concernée) : **jamais écrit dans un fichier persistant** — exclu du rapport de lot
   `JML_Run_Report.csv`, qui peut être relu par d'autres que la personne qui l'a exécuté.
-- `Disable-Leaver.ps1` désactive le compte utilisateur ET, si un poste non rendu est déclaré,
-  désactive aussi l'objet ordinateur correspondant (`Set-DeviceStatus.ps1 -Reason NonRendu`) —
-  un compte désactivé ne bloque pas un poste qui garde une session locale en cache.
-- Chaque script retourne un objet résultat structuré et n'interrompt jamais un traitement en
-  lot sur une erreur individuelle (try/catch systématique).
+- `Disable-Leaver.ps1` désactive le compte **avant** toute autre modification : l'accès est coupé
+  même si une étape suivante échoue. Si un poste non rendu est déclaré, il désactive aussi l'objet
+  ordinateur correspondant (`Set-DeviceStatus.ps1 -Reason NonRendu`) — un compte désactivé ne
+  bloque pas un poste qui garde une session locale en cache.
+- Toute erreur de l'annuaire arrête le script concerné : plusieurs commandes du module
+  `ActiveDirectory` signalent un échec (droits insuffisants, par exemple) sans interrompre le
+  script, qui annoncerait sinon un succès. Un Leaver dont la désactivation est refusée est donc en
+  échec, et aucune preuve de départ n'est écrite.
+- Chaque script retourne un objet résultat structuré, et l'orchestrateur n'interrompt jamais un
+  traitement en lot sur une erreur individuelle : la ligne est en échec dans le rapport, les
+  suivantes sont traitées.
 - `-WhatIf` supporté de bout en bout (scripts unitaires et orchestrateur) pour dry-run avant
   toute écriture réelle contre l'annuaire.
 - **Fichiers `.ps1`/`.json`/`.csv` en UTF-8 avec BOM** dès leur création, comme le reste du

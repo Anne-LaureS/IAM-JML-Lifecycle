@@ -92,6 +92,10 @@ param(
     [switch]$WhatIf
 )
 
+# Toute erreur arrête le script : plusieurs commandes du module ActiveDirectory signalent un échec
+# (droits insuffisants, par exemple) sans interrompre le script, qui annoncerait alors un succès.
+$ErrorActionPreference = 'Stop'
+
 $result = [PSCustomObject]@{
     SamAccountName = $SamAccountName
     GroupsRemoved  = ""
@@ -114,6 +118,17 @@ try {
 
     $user = Get-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -Properties MemberOf -ErrorAction Stop
 
+    # Désactivation d'abord : l'accès est coupé tout de suite, même si une étape suivante échoue.
+    Disable-ADAccount -Identity $SamAccountName -Server $Server -Credential $Credential -WhatIf:$WhatIf
+    $disabledAt = Get-Date
+    $result.DisabledAt  = $disabledAt.ToString('yyyy-MM-dd HH:mm:ss')
+    $result.PerformedBy = $Credential.UserName
+    if ($EventDate) {
+        $delay = [math]::Round(($disabledAt - $EventDate).TotalHours, 1)
+        $result.DelayHours   = $delay
+        $result.SlaRespected = if ($delay -le $SlaHours) { "Oui" } else { "Non" }
+    }
+
     # Domain Users est le groupe primaire : il ne peut pas être retiré via
     # Remove-ADPrincipalGroupMembership (il faudrait d'abord changer le groupe primaire), et
     # n'accorde de toute façon aucun accès applicatif — pas besoin d'y toucher pour un leaver.
@@ -124,16 +139,6 @@ try {
         $removedGroups.Add((($groupDn -split ',')[0] -replace '^CN=', ''))
     }
     $result.GroupsRemoved = ($removedGroups -join "; ")
-
-    Disable-ADAccount -Identity $SamAccountName -Server $Server -Credential $Credential -WhatIf:$WhatIf
-    $disabledAt = Get-Date
-    $result.DisabledAt  = $disabledAt.ToString('yyyy-MM-dd HH:mm:ss')
-    $result.PerformedBy = $Credential.UserName
-    if ($EventDate) {
-        $delay = [math]::Round(($disabledAt - $EventDate).TotalHours, 1)
-        $result.DelayHours   = $delay
-        $result.SlaRespected = if ($delay -le $SlaHours) { "Oui" } else { "Non" }
-    }
     Set-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -WhatIf:$WhatIf `
         -Description "Désactivé par JML le $($disabledAt.ToString('yyyy-MM-dd HH:mm')) par $($Credential.UserName) - Leaver ($Reason)"
 
