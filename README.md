@@ -1,4 +1,4 @@
-﻿# 🔄 IAM JML Lifecycle
+# 🔄 IAM JML Lifecycle
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
 ![ActiveDirectory](https://img.shields.io/badge/Active%20Directory-0078D4?style=for-the-badge&logo=windows&logoColor=white)
@@ -257,8 +257,8 @@ Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **21 appli
 |---|---|
 | Entièrement manuelle | `IAM-Portail` : aucun rôle de département, les 6 attributions sont demandées une à une |
 | Majoritairement manuelle | `ITSM` (33 % automatique), `Comptabilite` (43 %) |
-| Priorité moyenne de convergence | les 6 applications Très élevé (`CoreBanking`, `Credit`, `KYC-LCBFT`, `Monetique`, `Paiements-SEPA`, `Tresorerie-Marches`), plus `IAM-Portail`, `ITSM`, `Comptabilite` |
-| Priorité haute | aucune : les applications Très élevé sont toutes majoritairement automatiques (62 à 87 %) |
+| Priorité moyenne de convergence | les 7 applications Très élevé (`CoreBanking`, `Credit`, `ERP`, `KYC-LCBFT`, `Monetique`, `Paiements-SEPA`, `Tresorerie-Marches`), plus `IAM-Portail`, `ITSM`, `Comptabilite` |
+| Priorité haute | aucune : les applications Très élevé sont toutes majoritairement automatiques (56 à 87 %) |
 
 Le retrait au départ est automatique partout ; c'est le retrait au **mouvement** qui dépend de la revue
 pour les rôles manuels. Les rôles d'administration et d'approbation ne sont jamais dans le mapping : ils
