@@ -20,6 +20,40 @@ Gère l'appartenance aux groupes standard d'un compte sur la durée de son cycle
 appartenance **temporaire** à un groupe à privilège (accès juste-à-temps), voir
 [IAM-JIT-PAM](https://github.com/Anne-LaureS/IAM-JIT-PAM).
 
+## 🗺️ En un coup d'œil
+
+Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
+flowchart TB
+  R["❓ Arrivées, mobilités, départs<br/>traités à la main : accès en trop,<br/>comptes de partis encore actifs"]:::risk
+  RH["Export RH<br/>CSV périodique"]:::jml
+  B["Invoke-JMLBatch<br/>une action par ligne"]:::jml
+  J["Joiner<br/>compte + accès de base<br/>du département"]:::jml
+  M["Mover<br/>accès de l'ancien poste retirés,<br/>non justifiés signalés"]:::jml
+  L["Leaver<br/>tout retiré, compte désactivé,<br/>preuve horodatée"]:::jml
+  AD[("Active Directory<br/>+ 🔑 Okta, même cycle synchronisé")]:::ad
+  GOV["🧭 Dashboard<br/>départs traités sous 24 h"]:::gov
+  V["✅ Aucun accès ne survit<br/>à un départ ou à une mobilité,<br/>et on peut le prouver"]:::value
+  R --> RH --> B
+  B --> J & M & L
+  J & M & L --> AD
+  L --> GOV
+  AD --> V
+  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
+  classDef ad fill:#ffffff,stroke:#8c959f,stroke-dasharray:4 3,color:#1f2328
+  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
+  classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
+  classDef jml fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#1f2328
+  classDef pam fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#1f2328
+  classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
+  classDef bind fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#1f2328
+  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
+  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
+```
+
 ## ⚙️ Les scripts
 
 | # | Script | Rôle | Sortie |
