@@ -516,6 +516,11 @@ créé. Ils passent par une application de service dédiée, `iam-jml-provisioni
 
 `-ApiToken` reste accepté, en repli explicite seulement.
 
+Les applications de service du lab dans la console Okta, chacune avec son propre usage : `iam-jml-provisioning`,
+seule à écrire ; `iam-lab-lecture`, pour les scripts en lecture ; `iam-debug-m2m`, pour la preuve CI :
+
+<img src="screenshots/okta-jml-provisioning.png" alt="Console Okta, Applications : iam-jml-provisioning avec son ID client, à côté de iam-lab-lecture et iam-debug-m2m" width="300">
+
 **Vérifié contre le tenant le 30/11/2026**, sur un utilisateur de test :
 
 | Opération | Résultat |
