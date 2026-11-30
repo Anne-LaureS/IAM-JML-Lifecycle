@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    V2 (non testé) — Désactive l'utilisateur Okta correspondant à un Leaver AD.
+    V2 — Désactive l'utilisateur Okta correspondant à un Leaver AD.
 
 .DESCRIPTION
     Complément de Disable-Leaver.ps1 : équivalent fonctionnel de Disable-ADAccount côté Okta —
@@ -14,14 +14,16 @@
     URL de base du tenant Okta (ex: "https://dev-12345.okta.com"), sans slash final.
 
 .PARAMETER ApiToken
-    Jeton API Okta (SSWS), en SecureString.
+    Facultatif. Jeton d'API Okta (SSWS), en SecureString : il agit avec tous les droits de la personne
+    qui l'a créé. Sans lui (voie par défaut), le script passe par l'application de service OAuth 2.0
+    iam-jml-provisioning (okta/okta-service-app.json) : clé privée au coffre d'IAM-JIT-PAM, jeton d'une
+    heure, autorisations limitées aux utilisateurs et aux groupes.
 
 .EXAMPLE
-    .\Sync-OktaLeaver.ps1 -Login "kbenatia@society.local" -OktaOrgUrl "https://dev-12345.okta.com" -ApiToken (Read-Host -AsSecureString)
+    .\Sync-OktaLeaver.ps1 -Login "kbenatia@society.local" -OktaOrgUrl "https://dev-12345.okta.com"
 
 .NOTES
-    Non testé contre un tenant Okta réel à ce stade — à valider avant de considérer ce script
-    fiable (voir README, section V2).
+    Testé contre le tenant Okta du lab (README, section V2).
 #>
 
 [CmdletBinding()]
@@ -32,19 +34,10 @@ param(
     [Parameter(Mandatory)]
     [string]$OktaOrgUrl,
 
-    [Parameter(Mandatory)]
     [System.Security.SecureString]$ApiToken
 )
 
-function Get-OktaAuthHeaders {
-    param([System.Security.SecureString]$ApiToken)
-    $plainToken = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToGlobalAllocUnicode($ApiToken))
-    return @{
-        Authorization = "SSWS $plainToken"
-        Accept        = "application/json"
-        "Content-Type" = "application/json"
-    }
-}
+Import-Module (Join-Path $PSScriptRoot 'okta\OktaAuth.psm1') -Force
 
 function Get-OktaUserIdByLogin {
     param([string]$OktaOrgUrl, [hashtable]$Headers, [string]$Login)
@@ -59,7 +52,7 @@ $result = [PSCustomObject]@{
 }
 
 try {
-    $headers = Get-OktaAuthHeaders -ApiToken $ApiToken
+    $headers = Get-OktaJmlHeaders -OktaOrgUrl $OktaOrgUrl -ApiToken $ApiToken -Reason "Synchronisation JML vers Okta : Leaver $Login"
     $userId = Get-OktaUserIdByLogin -OktaOrgUrl $OktaOrgUrl -Headers $headers -Login $Login
 
     Invoke-RestMethod -Uri "$OktaOrgUrl/api/v1/users/$userId/lifecycle/deactivate" -Headers $headers -Method Post -ErrorAction Stop

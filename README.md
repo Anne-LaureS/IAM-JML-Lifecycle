@@ -433,6 +433,7 @@ une erreur « non bloquante », comme le module en produit réellement.
 |---|---|
 | [`Lifecycle.Tests.ps1`](tests/Lifecycle.Tests.ps1) | **Joiner** : convention de nommage (accents retirés), homonymes (`jdupont3`), accès du département, mot de passe temporaire (14 caractères, 4 catégories, générateur cryptographique), département absent du mapping, `-WhatIf`, aucun groupe attribué si la création est refusée. **Mover** : ancien accès retiré, nouveau ajouté, accès commun gardé, accès applicatif non justifié signalé ou retiré (`-RemoveUnjustified`), compte introuvable, échec d'un ajout. **Leaver** : compte désactivé en premier, groupes retirés, déplacement en `OU=Leavers` (créée au besoin), preuve avec délai et cible de 24 h, poste non rendu désactivé, aucune preuve si la désactivation ou un retrait échoue, `-WhatIf`. **Postes** et **lot RH** : chaque ligne vers le bon script, type d'action inconnu signalé sans arrêter le lot, colonnes Mover pour la micro-certification, mot de passe temporaire absent du rapport |
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | Le catalogue de provisioning, rejoué à partir de l'audit des rôles (LDAP-App-Role-Audit) et de la criticité (IAM-Access-Recertification), reproduit exactement [`Provisioning_Catalog.csv`](Provisioning_Catalog.csv) |
+| [`OktaAuth.Tests.ps1`](tests/OktaAuth.Tests.ps1) | Synchronisation Okta : assertion JWT (claims RFC 7523, signature vérifiée, `jti` unique), demande du jeton avec une clé lue dans un coffre de test et le motif consigné, refus sans `ClientId` ou sans clé, aucune fuite de clé dans les erreurs, repli SSWS seulement si fourni, autorisations publiées limitées aux utilisateurs et aux groupes |
 | [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM |
 
 Les scripts de synchronisation Okta (V2) ne sont pas couverts.
@@ -499,10 +500,47 @@ AD-LDAP-Bind-Debug-Lab.
 | Leaver | `Disable-Leaver.ps1` | [`Sync-OktaLeaver.ps1`](Sync-OktaLeaver.ps1) | `POST /api/v1/users/{id}/lifecycle/deactivate` | Équivalent fonctionnel de `Disable-ADAccount` — récupérable via réactivation, pas une suppression |
 | DeviceLost / DeviceFound | `Set-DeviceStatus.ps1` | — | — | Hors périmètre : Okta ne gère pas les objets ordinateur AD |
 
-Chaque script prend `-OktaOrgUrl` (URL du tenant, ex: `https://dev-12345.okta.com`) et
-`-ApiToken` (jeton API Okta en SecureString, généré dans Security > API > Tokens) — jamais en
-argument de ligne de commande en clair, même discipline que les mots de passe AD du reste du
-repo.
+### 🔑 Sans jeton d'API : application de service OAuth 2.0 au moindre privilège
+
+Les trois scripts n'utilisent plus de jeton d'API SSWS, qui agit avec tous les droits de la personne qui l'a
+créé. Ils passent par une application de service dédiée, `iam-jml-provisioning`
+([`okta/`](okta/)) :
+
+- **Connexion** : `client_credentials` + `private_key_jwt`, jeton d'accès d'une heure.
+- **Clé privée** : chiffrée dans le coffre d'[IAM-JIT-PAM](https://github.com/Anne-LaureS/IAM-JIT-PAM) ; chaque
+  synchronisation la retire avec un motif consigné (« Synchronisation JML vers Okta : Joiner … »).
+- **Autorisations** : `okta.users.manage` et `okta.groups.manage` seulement.
+- **Rôle d'administration personnalisé** « JML - provisioning » : créer des utilisateurs, activer ou désactiver,
+  voir les utilisateurs et les groupes, gérer l'appartenance aux groupes. Il est **limité à un ensemble de
+  ressources** : tous les utilisateurs, et les seuls groupes des départements (CRM-Lecture, ERP-Utilisateur).
+
+`-ApiToken` reste accepté, en repli explicite seulement.
+
+Les applications de service du lab dans la console Okta, chacune avec son propre usage : `iam-jml-provisioning`,
+seule à écrire ; `iam-lab-lecture`, pour les scripts en lecture ; `iam-debug-m2m`, pour la preuve CI :
+
+<img src="screenshots/okta-jml-provisioning.png" alt="Console Okta, Applications : iam-jml-provisioning avec son ID client, à côté de iam-lab-lecture et iam-debug-m2m" width="300">
+
+**Vérifié contre le tenant le 30/11/2026**, sur un utilisateur de test :
+
+| Opération | Résultat |
+|---|---|
+| Joiner : création, ajout à CRM-Lecture ; relancé : pas de doublon | ✅ |
+| Mover CRM → ERP : CRM-Lecture retiré, ERP-Utilisateur ajouté | ✅ |
+| Leaver : utilisateur désactivé | ✅ |
+| Groupes visibles | CRM-Lecture et ERP-Utilisateur seulement |
+| Applications, politiques, journal système, création d'un groupe | ❌ 403 |
+| Réinitialisation du mot de passe ou des facteurs MFA | ❌ 403 |
+| Suppression d'un utilisateur désactivé | ❌ 403 |
+
+Deux réglages manquaient lors de la mise en place ; les tests les ont fait apparaître :
+- **Autorisation de groupe non accordée** : Okta délivrait un jeton sans `okta.groups.manage`, puis refusait
+  toute opération sur les groupes (`insufficient_scope`).
+- **Suppression comprise dans « modifier le cycle de vie »** : le rôle incluait la suppression des utilisateurs.
+  Cette sous-permission est maintenant retirée. Un départ désactive, sans jamais supprimer.
+
+Mise en place : `okta\New-OktaServiceKey.ps1` (clé au coffre, JWK à déclarer dans Okta), puis application
+**API Services** dans Okta, avec les deux autorisations, le rôle et l'ensemble de ressources ci-dessus.
 
 ![Sync-OktaJoiner réussi contre le tenant réel](screenshots/okta-joiner-success.png)
 
@@ -513,7 +551,6 @@ repo.
 **Note pratique validée** : les groupes Okta ne se créent pas automatiquement comme côté AD —
 il faut créer manuellement chaque groupe (`Directory > Groups` dans la console Okta) avec
 exactement le même nom que son équivalent AD avant de synchroniser un département donné.
-| DeviceLost / DeviceFound | `Set-DeviceStatus.ps1` : active/désactive l'objet ordinateur AD | Hors périmètre | — | Okta ne gère pas les objets ordinateur AD ; la Devices API Okta couvre les appareils enrôlés MDM, un concept différent |
 
 ---
 

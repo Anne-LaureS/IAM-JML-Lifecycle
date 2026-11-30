@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    V2 (non testé) — Crée/active l'utilisateur Okta correspondant à un Joiner AD et l'ajoute
+    V2 — Crée/active l'utilisateur Okta correspondant à un Joiner AD et l'ajoute
     aux groupes Okta de son département.
 
 .DESCRIPTION
@@ -26,17 +26,19 @@
     URL de base du tenant Okta (ex: "https://dev-12345.okta.com"), sans slash final.
 
 .PARAMETER ApiToken
-    Jeton API Okta (SSWS), en SecureString. Généré dans Okta : Security > API > Tokens.
+    Facultatif. Jeton d'API Okta (SSWS), en SecureString : il agit avec tous les droits de la personne
+    qui l'a créé. Sans lui (voie par défaut), le script passe par l'application de service OAuth 2.0
+    iam-jml-provisioning (okta/okta-service-app.json) : clé privée au coffre d'IAM-JIT-PAM, jeton d'une
+    heure, autorisations limitées aux utilisateurs et aux groupes.
 
 .PARAMETER GroupMappingJson
     Fichier JSON Département -> liste de groupes (department-group-mapping.json par défaut).
 
 .EXAMPLE
-    .\Sync-OktaJoiner.ps1 -Login "afontaine@society.local" -FirstName "Alice" -LastName "Fontaine" -Department "CRM" -OktaOrgUrl "https://dev-12345.okta.com" -ApiToken (Read-Host -AsSecureString)
+    .\Sync-OktaJoiner.ps1 -Login "afontaine@society.local" -FirstName "Alice" -LastName "Fontaine" -Department "CRM" -OktaOrgUrl "https://dev-12345.okta.com"
 
 .NOTES
-    Non testé contre un tenant Okta réel à ce stade — à valider avant de considérer ce script
-    fiable (voir README, section V2).
+    Testé contre le tenant Okta du lab (README, section V2).
 #>
 
 [CmdletBinding()]
@@ -56,21 +58,12 @@ param(
     [Parameter(Mandatory)]
     [string]$OktaOrgUrl,
 
-    [Parameter(Mandatory)]
     [System.Security.SecureString]$ApiToken,
 
     [string]$GroupMappingJson = "department-group-mapping.json"
 )
 
-function Get-OktaAuthHeaders {
-    param([System.Security.SecureString]$ApiToken)
-    $plainToken = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToGlobalAllocUnicode($ApiToken))
-    return @{
-        Authorization = "SSWS $plainToken"
-        Accept        = "application/json"
-        "Content-Type" = "application/json"
-    }
-}
+Import-Module (Join-Path $PSScriptRoot 'okta\OktaAuth.psm1') -Force
 
 function Get-OktaUserIdByLogin {
     param([string]$OktaOrgUrl, [hashtable]$Headers, [string]$Login)
@@ -112,7 +105,7 @@ try {
         Write-Host "ATTENTION : département '$Department' absent de $GroupMappingJson — aucun groupe ne sera assigné." -ForegroundColor Yellow
     }
 
-    $headers = Get-OktaAuthHeaders -ApiToken $ApiToken
+    $headers = Get-OktaJmlHeaders -OktaOrgUrl $OktaOrgUrl -ApiToken $ApiToken -Reason "Synchronisation JML vers Okta : Joiner $Login"
     $existingId = Get-OktaUserIdByLogin -OktaOrgUrl $OktaOrgUrl -Headers $headers -Login $Login
 
     if ($existingId) {
