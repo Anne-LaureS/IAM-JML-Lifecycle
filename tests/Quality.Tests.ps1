@@ -3,7 +3,7 @@
 
 BeforeDiscovery {
     $root = Split-Path $PSScriptRoot -Parent
-    $scripts = @(Get-ChildItem $root -Recurse -Filter *.ps1 |
+    $scripts = @(Get-ChildItem $root -Recurse -Include *.ps1, *.psm1 |
         Where-Object { $_.FullName -notmatch '[\\/]tests[\\/]' } |
         ForEach-Object { @{ Name = $_.FullName.Substring($root.Length + 1); Path = $_.FullName } })
 }

@@ -1,0 +1,11 @@
+{
+  "Comment": "Application de service OAuth 2.0 de la synchronisation JML vers Okta (Sync-OktaJoiner, Sync-OktaMover, Sync-OktaLeaver). Authentification private_key_jwt, clé privée au coffre d'IAM-JIT-PAM. Autorisations limitées aux utilisateurs et aux groupes. ClientId et KeyId ne sont pas des secrets.",
+  "Application": "iam-jml-provisioning",
+  "ClientId": "0oa1aemeqdyDQUwq3698",
+  "KeyId": "I7getuEfxL4ovQ0XN3Aaq_eIjZTBlAUDuASUtZ-quOo",
+  "KeySecretName": "okta-iam-jml-provisioning",
+  "Scopes": [
+    "okta.users.manage",
+    "okta.groups.manage"
+  ]
+}
