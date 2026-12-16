@@ -27,6 +27,12 @@ manifeste sert de jeu de tests : après avoir relancé les outils, chaque ligne 
 | A20 | SoD A5 : déploie en production et approuve les changements (`ITSM-Deploiement` + `ITSM-ApprobateurChangement`) | `mkaci` | `Find-CandidateSoDRules.ps1` (archétype A5), puis `Find-SoDViolations.ps1` |
 | A12 | Comptes dormants / orphelins avec accès conservés | `legacy-admin`, `former-employee`, `old-user01`, `old-user02`, `stagiaire-2023`, `test-user` | `Find-DormantAccounts.ps1` (IAM-Access-Recertification) : orphelins (`legacy-admin`, `old-user02`, `test-user`, `old-user01`), leavers encore actifs (`former-employee`, `stagiaire-2023`) et compte désactivé avec accès (`old-user01`) |
 
+**État de l'annuaire au 16/12/2026 :** les corrections du programme (révocations, comptes désactivés, juste-à-temps) ont
+retiré une grande partie de ces anomalies. Restent visibles : A06 pour `fguillot` seul (sous dérogation), A09, A11, A17,
+A18, A20 et, pour A12, le compte orphelin `old-user02`, encore actif mais sans rôle. Pour rejouer le jeu de tests en
+entier, il faut d'abord reposer les autres. Les relevés datés d'IAM-Access-Recertification gardent la trace de chaque
+retrait.
+
 Cas témoins sans anomalie : `nperrin` (mover propre), `llemaire` (leaver propre, matériel rendu),
 `tlambert` (matériel perdu puis retrouvé).
 
