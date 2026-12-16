@@ -263,7 +263,7 @@ Les dates d'évènement RH sont fixées dans l'export de test pour produire les 
 désactivation, elle, est réelle. Le registre produit est publié comme exemple :
 [`sample-data/Leaver_Evidence.csv`](sample-data/Leaver_Evidence.csv) (le registre de travail, à la
 racine, reste exclu de git). Il alimente l'indicateur « Départs traités sous 24 h » du
-[dashboard](https://anne-laures.github.io/IAM-Governance-Roadmap/). Rapport du lot :
+[dashboard](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html). Rapport du lot :
 [`JML_Run_Report_Delai.csv`](JML_Run_Report_Delai.csv), sans mot de passe temporaire.
 
 ## 🗂️ Catalogue de provisioning
