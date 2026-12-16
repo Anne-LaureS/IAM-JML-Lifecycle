@@ -1,4 +1,4 @@
-# Anomalies volontaires du lab (manifeste)
+# 🧪 Anomalies volontaires du lab (manifeste)
 
 Chaque anomalie ci-dessous est **posée exprès** dans l'annuaire par `Expand-LabApplications.ps1`
 (données dans `Lab_Memberships.csv`, `Lab_Accounts.csv`, `Lab_Groups.csv`, `Lab_Nesting.csv`) ou par le flux RH `HR_Feed_Banque.csv`. Ce

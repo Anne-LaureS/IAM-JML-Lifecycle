@@ -91,7 +91,7 @@ Export RH (CSV) --> Invoke-JMLBatch.ps1 --dispatch par ActionType-->
 Les commandes ci-dessous s'exécutent depuis la racine du repo et sont directement à
 copier-coller (adapter les valeurs FirstName/LastName/Department à votre cas).
 
-### Un cas isolé
+### 👤 Un cas isolé
 
 ```powershell
 .\New-Joiner.ps1 -FirstName "Alice" -LastName "Fontaine" -Department "CRM"
@@ -113,7 +113,7 @@ Chaque script demande les identifiants du bind AD interactivement (`Get-Credenti
 sont pas fournis via `-Credential`, et supporte `-WhatIf` pour simuler sans rien écrire dans
 l'annuaire.
 
-### Un lot (export RH)
+### 📦 Un lot (export RH)
 
 ```powershell
 .\Invoke-JMLBatch.ps1 -HRFeedCsv .\sample-data\HR_Feed_Sample.csv -OutputReportCsv .\JML_Run_Report.csv
@@ -152,7 +152,7 @@ passe temporaire retiré du fichier avant publication).
 
 ![Exécution des 6 lignes du batch en console](screenshots/terminal-run.png)
 
-### Mapping département → accès
+### 🧭 Mapping département → accès
 
 [`department-group-mapping.json`](department-group-mapping.json) associe chaque département à
 son (ses) groupe(s) AD de base — repris tels quels des groupes déjà audités par
@@ -311,7 +311,7 @@ pipeline JML pour créer les personnes. Le script
 `sample-data\Lab_*.csv`. Il est **rejouable** : ce qui existe est constaté (`Exists`), seul ce qui
 manque est créé, rien n'est supprimé ni écrasé.
 
-### Prérequis
+### 📌 Prérequis
 
 - Module **ActiveDirectory** (RSAT) sur le poste qui lance le script, et un compte administrateur
   saisi **avec le préfixe du domaine** (`SOCIETY\Administrateur`). Les identifiants sont vérifiés
@@ -332,7 +332,7 @@ manque est créé, rien n'est supprimé ni écrasé.
   désignés par leur **SID** et non par leur nom, sinon la résolution des comptes échoue
   (`Le mappage entre les noms de compte et les ID de sécurité n'a pas été effectué`).
 
-### Ce qui a été ajouté (relevé sur le lab)
+### 🧩 Ce qui a été ajouté (relevé sur le lab)
 
 | Élément | Volume | Source |
 |---|---|---|
@@ -353,7 +353,7 @@ de test jetables (scénarios de bind, compte du coffre-fort).
 
 ![OU=Utilisateurs après fusion : joiners, comptes de démo et comptes spéciaux](screenshots/lab-utilisateurs-fusion.png)
 
-### Rôles ajoutés pour les archétypes SoD
+### 🎭 Rôles ajoutés pour les archétypes SoD
 
 Quatre archétypes de séparation des tâches n'avaient aucun exemple dans le lab. Six rôles ont été
 ajoutés aux données (`Lab_Applications.csv`, `Lab_Memberships.csv`) et créés avec les étapes `Apps` et
@@ -368,7 +368,7 @@ ajoutés aux données (`Lab_Applications.csv`, `Lab_Memberships.csv`) et créés
 
 ![Création de l'OU IAM-Portail, des 6 rôles et des 11 appartenances](screenshots/roles-archetypes-creation.png)
 
-### La chaîne AGDLP (Compte → Global → Domaine local → Permission)
+### 🔗 La chaîne AGDLP (Compte → Global → Domaine local → Permission)
 
 Un utilisateur accède à un partage uniquement via `G-<Département>` → `R-SHARE-*` → permissions du
 dossier partagé. Ces groupes ne sont **pas** imbriqués dans les rôles applicatifs, sauf les profils
@@ -389,7 +389,7 @@ comme une personne dans l'audit qu'avec `Get-LdapAppRoleAudit.ps1 -ResolveNested
 
 ![Le profil G-ROLE-CREDIT-ADMIN ne contient que adm-snguyen](screenshots/lab-g-role-credit-admin-membres.png)
 
-### Ordre d'exécution
+### 🔢 Ordre d'exécution
 
 Chaque étape se lance d'abord avec `-WhatIf`, puis pour de vrai. Le « Résumé » final compte les
 `Created` / `Exists` / `Skipped` / `Failed`.
@@ -412,7 +412,7 @@ Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après*
 
 ![Étape Shares : 12 partages créés](screenshots/lab-shares-resume.png)
 
-### Limites connues
+### 🚧 Limites connues
 
 - Les comptes dormants ne portent pas de vraie date de dernière connexion : `lastLogonTimestamp`
   n'est pas modifiable dans AD, l'ancienneté est portée par la description du compte.
