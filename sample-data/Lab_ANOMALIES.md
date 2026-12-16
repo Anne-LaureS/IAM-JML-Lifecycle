@@ -29,7 +29,7 @@ manifeste sert de jeu de tests : après avoir relancé les outils, chaque ligne 
 
 **État de l'annuaire au 16/12/2026 :** les corrections du programme (révocations, comptes désactivés, juste-à-temps) ont
 retiré une grande partie de ces anomalies. Restent visibles : A06 pour `fguillot` seul (sous dérogation), A09, A11, A17,
-A18, A20 et, pour A12, le compte orphelin `old-user02`, encore actif mais sans rôle. Pour rejouer le jeu de tests en
+A18 et A20 ; les comptes de A12 sont tous désactivés et sans rôle. Pour rejouer le jeu de tests en
 entier, il faut d'abord reposer les autres. Les relevés datés d'IAM-Access-Recertification gardent la trace de chaque
 retrait.
 
