@@ -54,6 +54,44 @@ flowchart LR
   classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
 ```
 
+## 🗂️ Structure du repo
+
+```text
+IAM-JML-Lifecycle/
+├── .github/                           # CI GitHub Actions (tests 5.1 et 7) (1 fichier)
+├── okta/                              # V2 : synchronisation Okta (clé de service, sans jeton super admin)
+│   ├── iam-jml-provisioning.jwk.json  # clé publique de l'application
+│   ├── New-OktaServiceKey.ps1         # crée la clé de l'application de service
+│   ├── okta-service-app.json          # description de l'application de service
+│   └── OktaAuth.psm1                  # authentification OAuth par assertion signée
+├── sample-data/                       # flux RH d'exemple et données du lab (15 fichiers)
+├── screenshots/                       # captures des scénarios (23 fichiers)
+├── tests/                             # tests Pester
+│   ├── Lifecycle.Tests.ps1            # cycle de vie Joiner, Mover, Leaver
+│   ├── OktaAuth.Tests.ps1             # authentification Okta
+│   ├── Quality.Tests.ps1              # analyse statique de tous les scripts (PSScriptAnalyzer)
+│   ├── Regression.Tests.ps1           # résultats publiés rejoués
+│   └── TestHelpers.ps1                # doublures communes aux tests
+├── .gitignore                         # fichiers exclus du dépôt
+├── department-group-mapping.json      # service RH vers groupes AD
+├── Disable-Leaver.ps1                 # Leaver : désactive le compte et consigne la preuve
+├── Expand-LabApplications.ps1         # enrichit le lab AD (univers bancaire : applications, groupes, partages)
+├── Get-ProvisioningCatalog.ps1        # génère le catalogue de provisioning par service
+├── Invoke-JMLBatch.ps1                # traite un lot RH (Joiner, Mover, Leaver)
+├── JML_Run_Report_Delai.csv           # rapport du délai entre départ RH et désactivation
+├── JML_Run_Report.csv                 # rapport du dernier lot
+├── LICENSE                            # Licence MIT
+├── New-Joiner.ps1                     # Joiner : crée le compte et ses accès de base
+├── Provisioning_Catalog.csv           # catalogue de provisioning
+├── PSScriptAnalyzerSettings.psd1      # réglages de l'analyse statique
+├── README.md                          # ce document
+├── Set-DeviceStatus.ps1               # active ou désactive l'objet ordinateur AD selon l'état du poste
+├── Sync-OktaJoiner.ps1                # V2 : crée l'utilisateur dans Okta
+├── Sync-OktaLeaver.ps1                # V2 : désactive l'utilisateur dans Okta
+├── Sync-OktaMover.ps1                 # V2 : met à jour l'utilisateur dans Okta
+└── Update-Mover.ps1                   # Mover : change les accès, avec revue des cumuls
+```
+
 ## ⚙️ Les scripts
 
 | # | Script | Rôle | Sortie |
@@ -420,44 +458,6 @@ Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après*
   outil du portfolio à ce stade.
 - La chaîne AGDLP (partages) n'est vérifiée par aucun outil du portfolio : c'est une base réaliste,
   pas une anomalie.
-
-## 🗂️ Structure du repo
-
-```text
-IAM-JML-Lifecycle/
-├── .github/                           # CI GitHub Actions (tests 5.1 et 7) (1 fichier)
-├── okta/                              # V2 : synchronisation Okta (clé de service, sans jeton super admin)
-│   ├── iam-jml-provisioning.jwk.json  # clé publique de l'application
-│   ├── New-OktaServiceKey.ps1         # crée la clé de l'application de service
-│   ├── okta-service-app.json          # description de l'application de service
-│   └── OktaAuth.psm1                  # authentification OAuth par assertion signée
-├── sample-data/                       # flux RH d'exemple et données du lab (15 fichiers)
-├── screenshots/                       # captures des scénarios (23 fichiers)
-├── tests/                             # tests Pester
-│   ├── Lifecycle.Tests.ps1            # cycle de vie Joiner, Mover, Leaver
-│   ├── OktaAuth.Tests.ps1             # authentification Okta
-│   ├── Quality.Tests.ps1              # analyse statique de tous les scripts (PSScriptAnalyzer)
-│   ├── Regression.Tests.ps1           # résultats publiés rejoués
-│   └── TestHelpers.ps1                # doublures communes aux tests
-├── .gitignore                         # fichiers exclus du dépôt
-├── department-group-mapping.json      # service RH vers groupes AD
-├── Disable-Leaver.ps1                 # Leaver : désactive le compte et consigne la preuve
-├── Expand-LabApplications.ps1         # enrichit le lab AD (univers bancaire : applications, groupes, partages)
-├── Get-ProvisioningCatalog.ps1        # génère le catalogue de provisioning par service
-├── Invoke-JMLBatch.ps1                # traite un lot RH (Joiner, Mover, Leaver)
-├── JML_Run_Report_Delai.csv           # rapport du délai entre départ RH et désactivation
-├── JML_Run_Report.csv                 # rapport du dernier lot
-├── LICENSE                            # Licence MIT
-├── New-Joiner.ps1                     # Joiner : crée le compte et ses accès de base
-├── Provisioning_Catalog.csv           # catalogue de provisioning
-├── PSScriptAnalyzerSettings.psd1      # réglages de l'analyse statique
-├── README.md                          # ce document
-├── Set-DeviceStatus.ps1               # active ou désactive l'objet ordinateur AD selon l'état du poste
-├── Sync-OktaJoiner.ps1                # V2 : crée l'utilisateur dans Okta
-├── Sync-OktaLeaver.ps1                # V2 : désactive l'utilisateur dans Okta
-├── Sync-OktaMover.ps1                 # V2 : met à jour l'utilisateur dans Okta
-└── Update-Mover.ps1                   # Mover : change les accès, avec revue des cumuls
-```
 
 ## ✅ Tests
 
