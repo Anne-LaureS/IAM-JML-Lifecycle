@@ -324,7 +324,7 @@ c'est-à-dire de ce que le cycle JML fait réellement. Sans accès à l'annuaire
 | Priorité de convergence | **Haute** : application Très élevé majoritairement manuelle. **Moyenne** : autre application Très élevé, ou Élevé majoritairement manuelle. **Basse** : le reste. La criticité vient d'[IAM-Access-Recertification](https://github.com/Anne-LaureS/IAM-Access-Recertification). |
 
 Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **21 applications recensées sur 21**,
-**67 % des attributions automatiques** (118 sur 176).
+**67 % des attributions automatiques** (118 sur 176). Photo du 19/12/2026 : HealthSide, créée le 20/12/2026, sera recensée à la prochaine exécution de `Get-ProvisioningCatalog.ps1` (22 applications).
 
 | Constat | Applications |
 |---|---|
@@ -374,7 +374,7 @@ manque est créé, rien n'est supprimé ni écrasé.
 
 | Élément | Volume | Source |
 |---|---|---|
-| Applications (OU) et rôles (groupes) | 13 nouvelles OU, 46 groupes-rôles → **21 applications** au total (dont `IAM-Portail` et 2 rôles `ERP`/`ITSM` ajoutés pour les archétypes SoD, voir plus bas) | `Lab_Applications.csv` |
+| Applications (OU) et rôles (groupes) | 13 nouvelles OU, 46 groupes-rôles → **21 applications** au total à ce stade (HealthSide s'y est ajoutée le 20/12/2026) (dont `IAM-Portail` et 2 rôles `ERP`/`ITSM` ajoutés pour les archétypes SoD, voir plus bas) | `Lab_Applications.csv` |
 | Utilisateurs « métier » | **55 joiners** dans 15 nouveaux départements (Agences, Crédit, Conformité, Paiements, Trésorerie, Back-Office, Risques, Monétique, Audit interne, Direction, IT, Sécurité, Helpdesk, Développeurs, Achats) | `HR_Feed_Banque.csv` + `department-group-mapping.json` |
 | Comptes spéciaux | 7 comptes admin (`adm-*`, dans `OU=Admins`), 4 comptes de service (`svc-*`), 6 comptes dormants/orphelins | `Lab_Accounts.csv` |
 | Groupes AGDLP | 15 groupes `G-<Département>`, 7 profils `G-ROLE-*` (admins), 12 groupes domaine local `R-SHARE-*` | `Lab_Groups.csv`, `Lab_Nesting.csv` |
