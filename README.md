@@ -323,15 +323,16 @@ c'est-à-dire de ce que le cycle JML fait réellement. Sans accès à l'annuaire
 | Retrait au mouvement | Automatique pour les rôles du mapping ; les autres sont signalés « à revoir » par `Update-Mover.ps1`. |
 | Priorité de convergence | **Haute** : application Très élevé majoritairement manuelle. **Moyenne** : autre application Très élevé, ou Élevé majoritairement manuelle. **Basse** : le reste. La criticité vient d'[IAM-Access-Recertification](https://github.com/Anne-LaureS/IAM-Access-Recertification). |
 
-Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **21 applications recensées sur 21**,
-**67 % des attributions automatiques** (118 sur 176). Photo du 19/12/2026 : HealthSide, créée le 20/12/2026, sera recensée à la prochaine exécution de `Get-ProvisioningCatalog.ps1` (22 applications).
+Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **22 applications recensées sur 22**,
+**56 % des attributions automatiques** (52 sur 93). Photo du 20/12/2026, après la campagne 2 : les accès révoqués à la clôture (19/12) ont quitté l'annuaire, d'où 93 attributions au lieu de 176 (67 % automatiques avant la campagne, photo du 28/11). Les accès retirés étaient surtout des attributions automatiques : la part manuelle ressort mécaniquement plus forte.
 
 | Constat | Applications |
 |---|---|
-| Entièrement manuelle | `IAM-Portail` : aucun rôle de département, les 6 attributions sont demandées une à une |
-| Majoritairement manuelle | `ITSM` (33 % automatique), `Comptabilite` (43 %) |
-| Priorité moyenne de convergence | les 7 applications Très élevé (`CoreBanking`, `Credit`, `ERP`, `KYC-LCBFT`, `Monetique`, `Paiements-SEPA`, `Tresorerie-Marches`), plus `IAM-Portail`, `ITSM`, `Comptabilite` |
-| Priorité haute | aucune : les applications Très élevé sont toutes majoritairement automatiques (56 à 87 %) |
+| Entièrement manuelle | `HealthSide` (4), `IAM-Portail` (4), `KYC-LCBFT` (1), `Monetique` (2) : aucun rôle attribué par le mapping, chaque accès est demandé un à un |
+| Majoritairement manuelle | `ITSM` (33 % automatique), `Credit`, `Paiements-SEPA` et `Tresorerie-Marches` (50 %) |
+| Priorité moyenne de convergence | `CoreBanking`, `ERP`, `IAM-Portail`, `ITSM` |
+| Priorité haute | `Credit`, `KYC-LCBFT`, `Monetique`, `Paiements-SEPA`, `Tresorerie-Marches` : applications Très élevé majoritairement manuelles |
+| Criticité à établir | `HealthSide` : classée Basse par défaut tant que sa criticité (Très élevé attendu : données de santé) n'est pas dans `app-criticality.json` ; à faire à la campagne de janvier |
 
 Le retrait au départ est automatique partout ; c'est le retrait au **mouvement** qui dépend de la revue
 pour les rôles manuels. Les rôles d'administration et d'approbation ne sont jamais dans le mapping : ils
@@ -374,7 +375,7 @@ manque est créé, rien n'est supprimé ni écrasé.
 
 | Élément | Volume | Source |
 |---|---|---|
-| Applications (OU) et rôles (groupes) | 13 nouvelles OU, 46 groupes-rôles → **21 applications** au total à ce stade (HealthSide s'y est ajoutée le 20/12/2026) (dont `IAM-Portail` et 2 rôles `ERP`/`ITSM` ajoutés pour les archétypes SoD, voir plus bas) | `Lab_Applications.csv` |
+| Applications (OU) et rôles (groupes) | 13 nouvelles OU, 46 groupes-rôles → **21 applications** à ce stade, puis 22 avec HealthSide ajoutée le 20/12/2026 (dont `IAM-Portail` et 2 rôles `ERP`/`ITSM` ajoutés pour les archétypes SoD, voir plus bas) | `Lab_Applications.csv` |
 | Utilisateurs « métier » | **55 joiners** dans 15 nouveaux départements (Agences, Crédit, Conformité, Paiements, Trésorerie, Back-Office, Risques, Monétique, Audit interne, Direction, IT, Sécurité, Helpdesk, Développeurs, Achats) | `HR_Feed_Banque.csv` + `department-group-mapping.json` |
 | Comptes spéciaux | 7 comptes admin (`adm-*`, dans `OU=Admins`), 4 comptes de service (`svc-*`), 6 comptes dormants/orphelins | `Lab_Accounts.csv` |
 | Groupes AGDLP | 15 groupes `G-<Département>`, 7 profils `G-ROLE-*` (admins), 12 groupes domaine local `R-SHARE-*` | `Lab_Groups.csv`, `Lab_Nesting.csv` |
