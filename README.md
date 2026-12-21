@@ -35,7 +35,7 @@ flowchart LR
   L["Leaver<br/>tout retiré, compte désactivé,<br/>preuve horodatée"]:::jml
   AD[("Active Directory<br/>+ 🔑 Okta, même cycle synchronisé")]:::ad
   GOV["🧭 Dashboard<br/>départs traités sous 24 h"]:::gov
-  V["✅ Aucun accès ne survit<br/>à un départ ou à une mobilité,<br/>et on peut le prouver"]:::value
+  V["✅ Aucun accès ne survit<br/>à un départ ou à une mobilité<br/>et on peut le prouver"]:::value
   R --> RH --> B
   B --> J & M & L
   J & M & L --> AD
