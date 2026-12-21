@@ -35,7 +35,7 @@ flowchart LR
   L["Leaver<br/>tout retiré, compte désactivé,<br/>preuve horodatée"]:::jml
   AD[("Active Directory<br/>+ 🔑 Okta, même cycle synchronisé")]:::ad
   GOV["🧭 Dashboard<br/>départs traités sous 24 h"]:::gov
-  V["✅ Aucun accès ne survit<br/>à un départ ou à une mobilité,<br/>et on peut le prouver"]:::value
+  V["✅ Aucun accès ne survit<br/>à un départ ou à une mobilité<br/>et on peut le prouver"]:::value
   R --> RH --> B
   B --> J & M & L
   J & M & L --> AD
@@ -386,7 +386,7 @@ Les 21 comptes de démo de LDAP-App-Role-Audit ont été **fusionnés** dans `OU
 (une seule OU d'identités, comme en entreprise). `OU=Utilisateurs-Test` ne garde que les comptes
 de test jetables (scénarios de bind, compte du coffre-fort).
 
-![Applications du lab, 20 OU sous OU=Applications](screenshots/lab-applications-ou.png)
+![Applications du lab au 24/09/2026, 20 OU sous OU=Applications (22 aujourd'hui)](screenshots/lab-applications-ou.png)
 
 ![Propriétés de l'OU Credit : la description est posée par le script](screenshots/lab-ou-credit-proprietes.png)
 
