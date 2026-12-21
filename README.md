@@ -455,8 +455,6 @@ Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après*
 
 - Les comptes dormants ne portent pas de vraie date de dernière connexion : `lastLogonTimestamp`
   n'est pas modifiable dans AD, l'ancienneté est portée par la description du compte.
-- L'anomalie A12 (comptes dormants, orphelins, leavers encore actifs) n'est détectée par aucun
-  outil du portfolio à ce stade.
 - La chaîne AGDLP (partages) n'est vérifiée par aucun outil du portfolio : c'est une base réaliste,
   pas une anomalie.
 
