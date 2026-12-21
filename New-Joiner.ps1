@@ -6,7 +6,7 @@
 .DESCRIPTION
     Génère un sAMAccountName et un mot de passe temporaire, crée le compte dans l'annuaire,
     puis l'ajoute aux groupes correspondant à son département via department-group-mapping.json
-    — les mêmes groupes que ceux audités par LDAP-App-Role-Audit et recertifiés par
+    : les mêmes groupes que ceux audités par LDAP-App-Role-Audit et recertifiés par
     IAM-Access-Recertification, pour que le cycle de vie complet reste cohérent avec le reste
     du portfolio.
 
@@ -21,13 +21,13 @@
     Nom de famille du nouvel arrivant.
 
 .PARAMETER Department
-    Département déclaré — résolu dans -GroupMappingJson pour déterminer l'accès de base.
+    Département déclaré : résolu dans -GroupMappingJson pour déterminer l'accès de base.
 
 .PARAMETER Server
     Contrôleur de domaine cible. DC1.society.local par défaut (lab de référence du portfolio).
 
 .PARAMETER UsersContainer
-    OU où créer le compte. OU=Utilisateurs,DC=society,DC=local par défaut — une OU dédiée,
+    OU où créer le compte. OU=Utilisateurs,DC=society,DC=local par défaut : une OU dédiée,
     vide, distincte à la fois de CN=Users (conteneur intégré, contient les objets système par
     défaut comme Administrator/Domain Admins). Les 21 comptes de démo de LDAP-App-Role-Audit y
     sont fusionnés (Expand-LabApplications.ps1 -Step MergeUsers) : une seule OU d'identités.
@@ -145,7 +145,7 @@ try {
     $mapping = Get-Content $GroupMappingJson -Raw | ConvertFrom-Json
     $groupsForDept = $mapping.$Department
     if (-not $groupsForDept) {
-        Write-Host "ATTENTION : département '$Department' absent de $GroupMappingJson — aucun groupe ne sera assigné." -ForegroundColor Yellow
+        Write-Host "ATTENTION : département '$Department' absent de $GroupMappingJson, aucun groupe ne sera assigné." -ForegroundColor Yellow
         $groupsForDept = @()
     }
 

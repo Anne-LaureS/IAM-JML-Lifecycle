@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Un compte utilisateur désactivé (Disable-Leaver.ps1) ne suffit pas si le poste physique
-    reste capable d'ouvrir une session de domaine — désactiver l'objet ordinateur correspondant
+    reste capable d'ouvrir une session de domaine : désactiver l'objet ordinateur correspondant
     empêche l'établissement du canal sécurisé avec le domaine, donc bloque l'accès aux
     ressources réseau même si la personne qui détient le poste (voleur, leaver récalcitrant) a
     encore une session locale en cache.
@@ -15,7 +15,7 @@
     Disable-Leaver.ps1.
 
 .PARAMETER AssetTag
-    sAMAccountName de l'objet ordinateur AD concerné (ex: "LAPTOP-JDUPONT$" — le $ final fait
+    sAMAccountName de l'objet ordinateur AD concerné (ex: "LAPTOP-JDUPONT$" : le $ final fait
     partie du sAMAccountName standard des comptes ordinateur, accepté avec ou sans).
 
 .PARAMETER Reason

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    V2 — Met à jour les groupes Okta d'un Mover : retire ceux de l'ancien
+    V2 : Met à jour les groupes Okta d'un Mover : retire ceux de l'ancien
     département, ajoute ceux du nouveau.
 
 .DESCRIPTION
@@ -65,7 +65,7 @@ function Get-OktaGroupIdByName {
     $encoded = [uri]::EscapeDataString($GroupName)
     $groups = Invoke-RestMethod -Uri "$OktaOrgUrl/api/v1/groups?q=$encoded" -Headers $Headers -Method Get -ErrorAction Stop
     $match = $groups | Where-Object { $_.profile.name -eq $GroupName } | Select-Object -First 1
-    if (-not $match) { throw "Groupe Okta introuvable pour le nom '$GroupName' — vérifier qu'il existe avec exactement ce nom dans Okta." }
+    if (-not $match) { throw "Groupe Okta introuvable pour le nom '$GroupName' : vérifier qu'il existe avec exactement ce nom dans Okta." }
     return $match.id
 }
 
@@ -88,7 +88,7 @@ try {
     $newGroups = @($mapping.$NewDepartment)
 
     $headers = Get-OktaJmlHeaders -OktaOrgUrl $OktaOrgUrl -ApiToken $ApiToken -Reason "Synchronisation JML vers Okta : Mover $Login"
-    # Get-OktaUserIdByLogin lève une exception explicite si l'utilisateur n'existe pas — pas de
+    # Get-OktaUserIdByLogin lève une exception explicite si l'utilisateur n'existe pas : pas de
     # -ErrorAction SilentlyContinue ici (piège déjà rencontré côté AD : ça masquerait l'échec
     # réel derrière un message générique).
     $userId = Get-OktaUserIdByLogin -OktaOrgUrl $OktaOrgUrl -Headers $headers -Login $Login
