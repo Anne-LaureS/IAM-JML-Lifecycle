@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Résout OldDepartment et NewDepartment dans le même department-group-mapping.json que
-    New-Joiner.ps1, puis calcule la différence entre les deux listes de groupes — seuls les
+    New-Joiner.ps1, puis calcule la différence entre les deux listes de groupes : seuls les
     groupes réellement propres à l'ancien département sont retirés, ceux communs aux deux
     départements restent en place (évite un retrait/réajout inutile si un groupe est partagé).
 
@@ -109,7 +109,7 @@ try {
     }
 
     # Get-ADUser -Identity lève une exception terminale (ADIdentityNotFoundException) pour une
-    # identité introuvable, qui contourne -ErrorAction SilentlyContinue — un vrai try/catch est
+    # identité introuvable, qui contourne -ErrorAction SilentlyContinue : un vrai try/catch est
     # nécessaire pour renvoyer un message clair plutôt que l'exception .NET brute.
     try {
         $user = Get-ADUser -Identity $SamAccountName -Server $Server -Credential $Credential -Properties MemberOf -ErrorAction Stop

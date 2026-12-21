@@ -6,18 +6,18 @@ manifeste sert de jeu de tests : après avoir relancé les outils, chaque ligne 
 
 | ID | Anomalie | Comptes / objets | Outil censé la détecter |
 |---|---|---|---|
-| A01 | SoD Crédit : Analyste + Décisionnaire | `mchevalier` | `Find-SoDViolations.ps1` (règle « Crédit — Analyste + Décisionnaire ») |
+| A01 | SoD Crédit : Analyste + Décisionnaire | `mchevalier` | `Find-SoDViolations.ps1` (règle « Crédit : Analyste + Décisionnaire ») |
 | A02 | SoD 4 yeux Paiements : Initiateur + Validateur | `dfabre` | `Find-SoDViolations.ps1` |
 | A03 | SoD inter-applications : Admin Coeur bancaire + Validateur Paiements (+ Initiateur) | `bhenry` | `Find-SoDViolations.ps1` |
 | A04 | SoD Trésorerie : Front-office + Back-office | `eloiseau` | `Find-SoDViolations.ps1` |
 | A05 | SoD : Opérateur Coeur bancaire + Validateur KYC | `jmasson` | `Find-SoDViolations.ps1` |
 | A06 | Admin sur 2 applications ou plus : Risques + Monétique (`fguillot`), IT + Sécurité (`naubert`, cf. A13), Dev + Coeur bancaire (`eriou`, cf. A14) | `fguillot`, `naubert`, `eriou` | `Find-CrossAppAdminOverlap.ps1` |
 | A07 | SoD : Approbateur Comptabilité + Initiateur Paiements | `jbarre` | `Find-SoDViolations.ps1` |
-| A08 | Mover mal traité : Agences → Conformité, garde `CRM-Lecture` | `hguerin` | Revue de campagne (`New-CertificationCampaign.ps1`) — cas témoin propre : `nperrin` |
+| A08 | Mover mal traité : Agences → Conformité, garde `CRM-Lecture` | `hguerin` | Revue de campagne (`New-CertificationCampaign.ps1`), cas témoin propre : `nperrin` |
 | A09 | Rôle vide : `Credit-Legacy-Admin` (0 membre) | groupe | `Find-AlibiRoles.ps1` |
 | A10 | Rôle quasi vide : `Monetique-Legacy-Operateur` (1 membre, ancien collaborateur) | groupe | `Find-AlibiRoles.ps1` |
 | A11 | Leaver sans restitution du matériel | `ozimmer` (`EquipmentReturned=false`) | Objet ordinateur `LAPTOP-OZIMMER` désactivé, description « Statut: NonRendu » (posé par `Set-DeviceStatus.ps1`) ; à voir dans le rapport `JML_Run_Report_*.csv` d'un lot rejoué depuis zéro |
-| A13 | SoD IT : Admin IT + Admin Sécurité | `naubert` | `Find-SoDViolations.ps1` (règle « IT — Admin IT + Admin Sécurité ») |
+| A13 | SoD IT : Admin IT + Admin Sécurité | `naubert` | `Find-SoDViolations.ps1` (règle « IT : Admin IT + Admin Sécurité ») |
 | A14 | SoD DevOps : Admin Dev + Admin Coeur bancaire (production) | `eriou` | `Find-SoDViolations.ps1` |
 | A15 | SoD Achats : Manager Achats + Approbateur Comptabilité | `slopes` | `Find-SoDViolations.ps1` |
 | A16 | SoD masqué par groupe imbriqué : `cdurand` (Validateur Paiements) ajouté par erreur au profil `G-ROLE-COREBANKING-ADMIN`, donc Admin Coeur bancaire indirect | `cdurand` | `Find-SoDViolations.ps1` sur un audit produit avec `Get-LdapAppRoleAudit.ps1 -ResolveNested` (invisible sans ce commutateur) |

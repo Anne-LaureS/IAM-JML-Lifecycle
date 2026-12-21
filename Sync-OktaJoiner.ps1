@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    V2 — Crée/active l'utilisateur Okta correspondant à un Joiner AD et l'ajoute
+    V2 : Crée/active l'utilisateur Okta correspondant à un Joiner AD et l'ajoute
     aux groupes Okta de son département.
 
 .DESCRIPTION
@@ -20,7 +20,7 @@
 .PARAMETER FirstName
 .PARAMETER LastName
 .PARAMETER Department
-    Département déclaré — résolu dans -GroupMappingJson pour déterminer les groupes Okta.
+    Département déclaré : résolu dans -GroupMappingJson pour déterminer les groupes Okta.
 
 .PARAMETER OktaOrgUrl
     URL de base du tenant Okta (ex: "https://dev-12345.okta.com"), sans slash final.
@@ -81,7 +81,7 @@ function Get-OktaGroupIdByName {
     $encoded = [uri]::EscapeDataString($GroupName)
     $groups = Invoke-RestMethod -Uri "$OktaOrgUrl/api/v1/groups?q=$encoded" -Headers $Headers -Method Get -ErrorAction Stop
     $match = $groups | Where-Object { $_.profile.name -eq $GroupName } | Select-Object -First 1
-    if (-not $match) { throw "Groupe Okta introuvable pour le nom '$GroupName' — vérifier qu'il existe avec exactement ce nom dans Okta." }
+    if (-not $match) { throw "Groupe Okta introuvable pour le nom '$GroupName' : vérifier qu'il existe avec exactement ce nom dans Okta." }
     return $match.id
 }
 
@@ -102,7 +102,7 @@ try {
     $mapping = Get-Content $GroupMappingJson -Raw | ConvertFrom-Json
     $groupsForDept = @($mapping.$Department)
     if ($groupsForDept.Count -eq 0) {
-        Write-Host "ATTENTION : département '$Department' absent de $GroupMappingJson — aucun groupe ne sera assigné." -ForegroundColor Yellow
+        Write-Host "ATTENTION : département '$Department' absent de $GroupMappingJson, aucun groupe ne sera assigné." -ForegroundColor Yellow
     }
 
     $headers = Get-OktaJmlHeaders -OktaOrgUrl $OktaOrgUrl -ApiToken $ApiToken -Reason "Synchronisation JML vers Okta : Joiner $Login"
@@ -111,7 +111,7 @@ try {
     if ($existingId) {
         $result.OktaUserId = $existingId
         $result.Created = $false
-        Write-Host "Utilisateur Okta déjà existant : $Login ($existingId) — pas de recréation." -ForegroundColor Yellow
+        Write-Host "Utilisateur Okta déjà existant : $Login ($existingId), pas de recréation." -ForegroundColor Yellow
     }
     else {
         $body = @{

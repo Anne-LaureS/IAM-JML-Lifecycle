@@ -9,7 +9,7 @@
     actifs dans l'annuaire.
 
     Si -AssetTag est fourni et que le matériel n'a pas été rendu (-EquipmentReturned:$false),
-    appelle aussi Set-DeviceStatus.ps1 pour désactiver l'objet ordinateur correspondant — un
+    appelle aussi Set-DeviceStatus.ps1 pour désactiver l'objet ordinateur correspondant : un
     compte utilisateur désactivé ne bloque pas un poste qui garde une session locale en cache.
     Si le matériel est rendu, aucune action sur le poste (le reformatage/la réattribution
     relèvent de l'ITAM, pas de ce script).
@@ -43,7 +43,7 @@
     Contrôleur de domaine cible. DC1.society.local par défaut.
 
 .PARAMETER LeaverOU
-    OU où déplacer le compte désactivé. OU=Leavers,DC=society,DC=local par défaut — créée si
+    OU où déplacer le compte désactivé. OU=Leavers,DC=society,DC=local par défaut : créée si
     absente.
 
 .PARAMETER AssetTag
@@ -131,7 +131,7 @@ try {
 
     # Domain Users est le groupe primaire : il ne peut pas être retiré via
     # Remove-ADPrincipalGroupMembership (il faudrait d'abord changer le groupe primaire), et
-    # n'accorde de toute façon aucun accès applicatif — pas besoin d'y toucher pour un leaver.
+    # n'accorde de toute façon aucun accès applicatif : pas besoin d'y toucher pour un leaver.
     $groups = $user.MemberOf
     $removedGroups = [System.Collections.Generic.List[string]]::new()
     foreach ($groupDn in $groups) {
@@ -143,7 +143,7 @@ try {
         -Description "Désactivé par JML le $($disabledAt.ToString('yyyy-MM-dd HH:mm')) par $($Credential.UserName) - Leaver ($Reason)"
 
     # Get-ADOrganizationalUnit lève une exception terminale (ADIdentityNotFoundException) pour
-    # une identité introuvable, qui contourne -ErrorAction SilentlyContinue — un vrai try/catch
+    # une identité introuvable, qui contourne -ErrorAction SilentlyContinue : un vrai try/catch
     # est nécessaire pour tester son existence sans interrompre le script.
     $leaverOuExists = $true
     try {

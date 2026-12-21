@@ -6,13 +6,13 @@
 .DESCRIPTION
     Demande les identifiants AD une seule fois au démarrage, puis dispatche chaque ligne du CSV
     vers New-Joiner.ps1, Update-Mover.ps1, Disable-Leaver.ps1 ou Set-DeviceStatus.ps1 selon la
-    colonne ActionType. Une erreur sur une ligne n'interrompt pas le traitement des suivantes —
+    colonne ActionType. Une erreur sur une ligne n'interrompt pas le traitement des suivantes :
     chaque script sous-jacent retourne un objet résultat avec un Status plutôt que de lever une
     exception.
 
     Colonnes attendues dans le CSV RH : ActionType (Joiner/Mover/Leaver/DeviceLost/DeviceFound),
     FirstName, LastName, Department, OldDepartment, NewDepartment, SamAccountName, AssetTag,
-    EquipmentReturned — vides selon le type de ligne (voir sample-data/HR_Feed_Sample.csv).
+    EquipmentReturned : vides selon le type de ligne (voir sample-data/HR_Feed_Sample.csv).
     Colonnes facultatives pour un Leaver : Reason (motif) et EventDate (date et heure de
     l'évènement RH, pour mesurer le délai de désactivation).
 
@@ -130,7 +130,7 @@ foreach ($row in $rows) {
                 -AssetTag $row.AssetTag -Reason Retrouve -Server $Server -Credential $Credential -WhatIf:$WhatIf
         }
         default {
-            Write-Host "ActionType inconnu : '$actionType' — ligne ignorée." -ForegroundColor Red
+            Write-Host "ActionType inconnu : '$actionType', ligne ignorée." -ForegroundColor Red
             [PSCustomObject]@{ Status = "Failed"; Error = "ActionType inconnu : '$actionType'" }
         }
     }
@@ -144,7 +144,7 @@ foreach ($row in $rows) {
         Status         = $itemResult.Status
         # TempPassword exclu du rapport persisté : un mot de passe temporaire n'a rien à faire
         # dans un fichier partagé/relu par d'autres que la personne qui l'a communiqué au
-        # joiner — il reste visible uniquement dans la sortie console de New-Joiner.ps1.
+        # joiner : il reste visible uniquement dans la sortie console de New-Joiner.ps1.
         Detail         = (($itemResult | Select-Object -Property * -ExcludeProperty Status, Error, SamAccountName, FirstName, LastName, TempPassword | Out-String).Trim() -replace '\s+', ' ')
         Error          = $itemResult.Error
         # Mover : colonnes structurées, lues par la micro-certification (IAM-Access-Recertification,

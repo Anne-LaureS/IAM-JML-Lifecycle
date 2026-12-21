@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-    V2 — Désactive l'utilisateur Okta correspondant à un Leaver AD.
+    V2 : Désactive l'utilisateur Okta correspondant à un Leaver AD.
 
 .DESCRIPTION
-    Complément de Disable-Leaver.ps1 : équivalent fonctionnel de Disable-ADAccount côté Okta —
+    Complément de Disable-Leaver.ps1 : équivalent fonctionnel de Disable-ADAccount côté Okta :
     l'utilisateur est désactivé (récupérable via réactivation), pas supprimé. Pas besoin de
     retirer les groupes explicitement : un utilisateur désactivé perd tout accès de fait.
 

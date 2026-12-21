@@ -7,7 +7,7 @@
 ![IAM](https://img.shields.io/badge/IAM-Identity%20Lifecycle-0d1117?style=for-the-badge)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
 
-Automatisation Joiner/Mover/Leaver (JML) sur Active Directory — la brique qui referme le cycle
+Automatisation Joiner/Mover/Leaver (JML) sur Active Directory : la brique qui referme le cycle
 de vie identité que [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit)
 et [IAM-Access-Recertification](https://github.com/Anne-LaureS/IAM-Access-Recertification)
 laissent ouverte : ces deux repos détectent et décident quoi révoquer, celui-ci exécute
@@ -96,17 +96,17 @@ IAM-JML-Lifecycle/
 
 | # | Script | Rôle | Sortie |
 |---|---|---|---|
-| — | [`New-Joiner.ps1`](New-Joiner.ps1) | Crée un compte et lui attribue son accès de base selon son département | Objet résultat (SamAccountName, mot de passe temporaire, groupes assignés) |
-| — | [`Update-Mover.ps1`](Update-Mover.ps1) | Retire les groupes de l'ancien département, ajoute ceux du nouveau, et signale (ou retire) les accès qui ne sont plus justifiés | Objet résultat (groupes retirés/ajoutés, accès non justifiés) |
-| — | [`Disable-Leaver.ps1`](Disable-Leaver.ps1) | Retire tous les accès, désactive le compte, le déplace dans OU=Leavers, et en garde la preuve (heure, auteur, motif, délai) | Objet résultat + ligne dans `Leaver_Evidence.csv` |
-| — | [`Set-DeviceStatus.ps1`](Set-DeviceStatus.ps1) | Active/désactive un objet ordinateur AD (perdu/retrouvé/non rendu) | Objet résultat (action, statut) |
-| — | [`Invoke-JMLBatch.ps1`](Invoke-JMLBatch.ps1) | Orchestrateur : lit un CSV RH et dispatche chaque ligne vers le script adapté | `JML_Run_Report_AAAA-MM-JJ.csv` |
-| — | [`Get-ProvisioningCatalog.ps1`](Get-ProvisioningCatalog.ps1) | Recense, par application, comment les accès sont attribués et retirés, et la priorité de convergence | `Provisioning_Catalog.csv` |
-| — | [`Expand-LabApplications.ps1`](Expand-LabApplications.ps1) | Enrichit le lab AD : applications/rôles, comptes admin/service/dormants, groupes AGDLP, partages (voir la section dédiée) | Rapport `Expand-LabApplications_Report_AAAA-MM-JJ.csv` |
+| - | [`New-Joiner.ps1`](New-Joiner.ps1) | Crée un compte et lui attribue son accès de base selon son département | Objet résultat (SamAccountName, mot de passe temporaire, groupes assignés) |
+| - | [`Update-Mover.ps1`](Update-Mover.ps1) | Retire les groupes de l'ancien département, ajoute ceux du nouveau et signale (ou retire) les accès qui ne sont plus justifiés | Objet résultat (groupes retirés/ajoutés, accès non justifiés) |
+| - | [`Disable-Leaver.ps1`](Disable-Leaver.ps1) | Retire tous les accès, désactive le compte, le déplace dans OU=Leavers et en garde la preuve (heure, auteur, motif, délai) | Objet résultat + ligne dans `Leaver_Evidence.csv` |
+| - | [`Set-DeviceStatus.ps1`](Set-DeviceStatus.ps1) | Active/désactive un objet ordinateur AD (perdu/retrouvé/non rendu) | Objet résultat (action, statut) |
+| - | [`Invoke-JMLBatch.ps1`](Invoke-JMLBatch.ps1) | Orchestrateur : lit un CSV RH et dispatche chaque ligne vers le script adapté | `JML_Run_Report_AAAA-MM-JJ.csv` |
+| - | [`Get-ProvisioningCatalog.ps1`](Get-ProvisioningCatalog.ps1) | Recense, par application, comment les accès sont attribués et retirés et la priorité de convergence | `Provisioning_Catalog.csv` |
+| - | [`Expand-LabApplications.ps1`](Expand-LabApplications.ps1) | Enrichit le lab AD : applications/rôles, comptes admin/service/dormants, groupes AGDLP, partages (voir la section dédiée) | Rapport `Expand-LabApplications_Report_AAAA-MM-JJ.csv` |
 
 Les 4 premiers scripts sont indépendants et directement utilisables un par un (paramètres
 explicites, pas besoin de passer par l'orchestrateur pour traiter un seul cas). L'orchestrateur
-sert à traiter un lot — le cas réel d'un export RH périodique.
+sert à traiter un lot : le cas réel d'un export RH périodique.
 
 ## ⚙️ Pipeline
 
@@ -148,7 +148,7 @@ copier-coller (adapter les valeurs FirstName/LastName/Department à votre cas).
 ```
 
 Chaque script demande les identifiants du bind AD interactivement (`Get-Credential`) s'ils ne
-sont pas fournis via `-Credential`, et supporte `-WhatIf` pour simuler sans rien écrire dans
+sont pas fournis via `-Credential` et supporte `-WhatIf` pour simuler sans rien écrire dans
 l'annuaire.
 
 ### 📦 Un lot (export RH)
@@ -159,19 +159,19 @@ l'annuaire.
 
 Demande les identifiants **une seule fois** pour tout le lot, puis dispatche chaque ligne du
 CSV vers le script correspondant selon la colonne `ActionType` (`Joiner`, `Mover`, `Leaver`,
-`DeviceLost`, `DeviceFound`) — voir [`sample-data/HR_Feed_Sample.csv`](sample-data/HR_Feed_Sample.csv)
+`DeviceLost`, `DeviceFound`) : voir [`sample-data/HR_Feed_Sample.csv`](sample-data/HR_Feed_Sample.csv)
 pour le schéma complet des colonnes. Une ligne en échec n'interrompt pas le traitement des
 suivantes.
 
 Par défaut, `-OutputReportCsv` est nommé avec la date du jour
-(`JML_Run_Report_AAAA-MM-JJ.csv`) — utile en usage réel (une trace par exécution), mais la
+(`JML_Run_Report_AAAA-MM-JJ.csv`) : utile en usage réel (une trace par exécution), mais la
 commande ci-dessus fixe volontairement un nom constant pour que l'exemple reste copiable sans
 changer de date.
 
 ## 📊 Exemple de bout en bout
 
 Avec les données d'exemple ([`sample-data/HR_Feed_Sample.csv`](sample-data/HR_Feed_Sample.csv)
-— 2 Joiners, 1 Mover, 1 Leaver avec matériel non rendu, 1 cycle perdu/retrouvé), résultat réel
+: 2 Joiners, 1 Mover, 1 Leaver avec matériel non rendu, 1 cycle perdu/retrouvé), résultat réel
 obtenu contre le lab AD (`DC1.society.local`) en exécutant la commande ci-dessus :
 
 | Ligne | Résultat |
@@ -183,7 +183,7 @@ obtenu contre le lab AD (`DC1.society.local`) en exécutant la commande ci-dessu
 | DeviceFound `LAPTOP-AFONTAINE` | Objet ordinateur réactivé |
 | Leaver `kbenatia` (matériel non rendu) | Groupe `RH-Standard` retiré, compte désactivé et déplacé vers `OU=Leavers`, `LAPTOP-KBENATIA` désactivé |
 
-**6 lignes traitées, 6 succès, 0 échec** — [`JML_Run_Report.csv`](JML_Run_Report.csv) (mot de
+**6 lignes traitées, 6 succès, 0 échec** : [`JML_Run_Report.csv`](JML_Run_Report.csv) (mot de
 passe temporaire retiré du fichier avant publication).
 
 ![Identifiants demandés une seule fois pour tout le lot](screenshots/credential-prompt.png)
@@ -193,36 +193,36 @@ passe temporaire retiré du fichier avant publication).
 ### 🧭 Mapping département → accès
 
 [`department-group-mapping.json`](department-group-mapping.json) associe chaque département à
-son (ses) groupe(s) AD de base — repris tels quels des groupes déjà audités par
+son (ses) groupe(s) AD de base : repris tels quels des groupes déjà audités par
 LDAP-App-Role-Audit et recertifiés par IAM-Access-Recertification, pour que le compte créé ici
 ait exactement l'accès que les deux autres repos savent auditer et recertifier ensuite.
-Volontairement limité aux rôles "Standard"/"Lecture" — l'élévation vers un rôle Admin se
+Volontairement limité aux rôles "Standard"/"Lecture" : l'élévation vers un rôle Admin se
 demande séparément, le birthright reste du moindre privilège.
 
-## 🧪 Robustesse — cas limites testés
+## 🧪 Robustesse : cas limites testés
 
 Au-delà du scénario nominal ci-dessus, ces comportements sont vérifiés contre le lab réel :
 
-**CSV RH introuvable** — message d'erreur clair, arrêt immédiat, aucun prompt d'identifiants inutile :
+**CSV RH introuvable** : message d'erreur clair, arrêt immédiat, aucun prompt d'identifiants inutile :
 
 ![Test CSV introuvable](screenshots/test-csv-introuvable.png)
 
-**`ActionType` inconnu dans une ligne** — signalée en échec sans interrompre le reste du batch
+**`ActionType` inconnu dans une ligne** : signalée en échec sans interrompre le reste du batch
 (voir [`sample-data/HR_Feed_BadActionType_Test.csv`](sample-data/HR_Feed_BadActionType_Test.csv)) :
 
 ![Test ActionType inconnu](screenshots/test-actiontype-inconnu.png)
 
-**Département absent de `department-group-mapping.json`** — warning explicite, compte créé
+**Département absent de `department-group-mapping.json`** : warning explicite, compte créé
 quand même, aucun groupe assigné (pas d'échec silencieux) :
 
 ![Test département absent du mapping](screenshots/test-departement-absent.png)
 
-**Leaver sans matériel à traiter** (`-AssetTag` omis) — désactivation/déplacement normaux,
+**Leaver sans matériel à traiter** (`-AssetTag` omis) : désactivation/déplacement normaux,
 aucune tentative sur un objet ordinateur :
 
 ![Test leaver sans matériel](screenshots/test-leaver-sans-materiel.png)
 
-**`-WhatIf` isolé sur un compte réel existant** — toutes les actions AD affichées en
+**`-WhatIf` isolé sur un compte réel existant** : toutes les actions AD affichées en
 simulation, rien modifié pour de vrai :
 
 ![Test WhatIf isolé](screenshots/test-whatif-isole.png)
@@ -237,7 +237,7 @@ groupes applicatifs (`-ReviewScope`, par défaut ceux de `OU=Applications`) que 
 encore et qui ne sont pas prévus pour le nouveau département :
 
 - par défaut, ils sont **signalés** (`UnjustifiedAction = À revoir`) : ils ont pu être demandés
-  légitimement, et la décision revient au manager ou à la campagne de recertification ;
+  légitimement et la décision revient au manager ou à la campagne de recertification ;
 - avec `-RemoveUnjustified` (ou `-RemoveUnjustifiedOnMover` sur l'orchestrateur), ils sont **retirés**.
 
 **Leaver : preuve horodatée.** `Disable-Leaver.ps1` enregistre l'heure exacte de la désactivation
@@ -306,7 +306,7 @@ racine, reste exclu de git). Il alimente l'indicateur « Départs traités sous 
 
 ## 🗂️ Catalogue de provisioning
 
-Pour chaque application : comment un accès est-il attribué, comment est-il retiré, et faut-il le faire
+Pour chaque application : comment un accès est-il attribué, comment est-il retiré et faut-il le faire
 évoluer ? [`Get-ProvisioningCatalog.ps1`](Get-ProvisioningCatalog.ps1) ne demande aucune déclaration :
 il déduit la réponse de l'audit des rôles et de [`department-group-mapping.json`](department-group-mapping.json),
 c'est-à-dire de ce que le cycle JML fait réellement. Sans accès à l'annuaire, sous Windows PowerShell
@@ -336,7 +336,7 @@ Sur le lab ([`Provisioning_Catalog.csv`](Provisioning_Catalog.csv)) : **22 appli
 
 Le retrait au départ est automatique partout ; c'est le retrait au **mouvement** qui dépend de la revue
 pour les rôles manuels. Les rôles d'administration et d'approbation ne sont jamais dans le mapping : ils
-restent manuels par construction, et c'est voulu (moindre privilège).
+restent manuels par construction et c'est voulu (moindre privilège).
 
 ## 🏦 Enrichissement du lab AD (univers bancaire)
 
@@ -352,7 +352,7 @@ manque est créé, rien n'est supprimé ni écrasé.
 
 ### 📌 Prérequis
 
-- Module **ActiveDirectory** (RSAT) sur le poste qui lance le script, et un compte administrateur
+- Module **ActiveDirectory** (RSAT) sur le poste qui lance le script et un compte administrateur
   saisi **avec le préfixe du domaine** (`SOCIETY\Administrateur`). Les identifiants sont vérifiés
   au démarrage : si vides ou refusés, le script s'arrête tout de suite au lieu de produire une
   erreur par ligne.
@@ -433,7 +433,7 @@ comme une personne dans l'audit qu'avec `Get-LdapAppRoleAudit.ps1 -ResolveNested
 Chaque étape se lance d'abord avec `-WhatIf`, puis pour de vrai. Le « Résumé » final compte les
 `Created` / `Exists` / `Skipped` / `Failed`.
 
-Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après** `-Step Apps` : `New-Joiner.ps1` crée le compte avant de l'ajouter aux groupes, et le rejouer créerait des doublons (`croussel2`). `-Step Birthright` rattrape les groupes de base de comptes déjà créés et tient compte du département actuel des movers.
+Le lot JML (`HR_Feed_Banque.csv`) ne se lance **qu'une seule fois** et **après** `-Step Apps` : `New-Joiner.ps1` crée le compte avant de l'ajouter aux groupes et le rejouer créerait des doublons (`croussel2`). `-Step Birthright` rattrape les groupes de base de comptes déjà créés et tient compte du département actuel des movers.
 
 ```powershell
 .\Expand-LabApplications.ps1 -Step Apps          # OU applications + groupes-rôles
@@ -473,7 +473,7 @@ une erreur « non bloquante », comme le module en produit réellement.
 | [`Lifecycle.Tests.ps1`](tests/Lifecycle.Tests.ps1) | **Joiner** : convention de nommage (accents retirés), homonymes (`jdupont3`), accès du département, mot de passe temporaire (14 caractères, 4 catégories, générateur cryptographique), département absent du mapping, `-WhatIf`, aucun groupe attribué si la création est refusée. **Mover** : ancien accès retiré, nouveau ajouté, accès commun gardé, accès applicatif non justifié signalé ou retiré (`-RemoveUnjustified`), compte introuvable, échec d'un ajout. **Leaver** : compte désactivé en premier, groupes retirés, déplacement en `OU=Leavers` (créée au besoin), preuve avec délai et cible de 24 h, poste non rendu désactivé, aucune preuve si la désactivation ou un retrait échoue, `-WhatIf`. **Postes** et **lot RH** : chaque ligne vers le bon script, type d'action inconnu signalé sans arrêter le lot, colonnes Mover pour la micro-certification, mot de passe temporaire absent du rapport |
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | Le catalogue de provisioning, rejoué à partir de l'audit des rôles (LDAP-App-Role-Audit) et de la criticité (IAM-Access-Recertification), reproduit exactement [`Provisioning_Catalog.csv`](Provisioning_Catalog.csv) |
 | [`OktaAuth.Tests.ps1`](tests/OktaAuth.Tests.ps1) | Synchronisation Okta : assertion JWT (claims RFC 7523, signature vérifiée, `jti` unique), demande du jeton avec une clé lue dans un coffre de test et le motif consigné, refus sans `ClientId` ou sans clé, aucune fuite de clé dans les erreurs, repli SSWS seulement si fourni, autorisations publiées limitées aux utilisateurs et aux groupes |
-| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM |
+| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1) et encodage UTF-8 avec BOM |
 
 Les scripts de synchronisation Okta (V2) ne sont pas couverts.
 
@@ -485,50 +485,50 @@ Invoke-Pester .\tests   # LDAP-App-Role-Audit et IAM-Access-Recertification clon
 
 ## 🔐 Sécurité & précautions
 
-- Comptes créés dans `OU=Utilisateurs,DC=society,DC=local` — une OU d'identités unique, distincte de
-  `CN=Users` (conteneur intégré : Administrator, Domain Admins, et autres objets système par
+- Comptes créés dans `OU=Utilisateurs,DC=society,DC=local` : une OU d'identités unique, distincte de
+  `CN=Users` (conteneur intégré : Administrator, Domain Admins et autres objets système par
   défaut). Les 21 comptes de démo de LDAP-App-Role-Audit y ont été fusionnés
   (`Expand-LabApplications.ps1 -Step MergeUsers`) ; `OU=Utilisateurs-Test` ne garde que les
   comptes de test jetables (scénarios de bind, compte de test du coffre-fort).
 - Écritures via le module `ActiveDirectory` (`New-ADUser`, `Add/Remove-ADPrincipalGroupMembership`,
-  `Disable/Enable-ADAccount`...) plutôt que du LDAP brut comme LDAP-App-Role-Audit — ce dernier
+  `Disable/Enable-ADAccount`...) plutôt que du LDAP brut comme LDAP-App-Role-Audit : ce dernier
   reste agnostique du schéma pour un usage en lecture seule, mais pour des écritures réelles
   (création de compte, pose de mot de passe) le module AD est l'outil réellement utilisé en
   entreprise pour ce cas, plus sûr qu'un `ModifyRequest` LDAP brut avec mot de passe encodé
   manuellement en UTF-16LE.
 - Mot de passe temporaire de 14 caractères tiré par le générateur cryptographique du système
   (jamais `Get-Random`, prévisible), les 4 catégories toujours présentes, `ChangePasswordAtLogon`
-  forcé — jamais de mot de passe fixe/prévisible. Affiché uniquement
+  forcé : jamais de mot de passe fixe/prévisible. Affiché uniquement
   dans la sortie console de `New-Joiner.ps1` (à communiquer directement à la personne
-  concernée) : **jamais écrit dans un fichier persistant** — exclu du rapport de lot
+  concernée) : **jamais écrit dans un fichier persistant**, exclu du rapport de lot
   `JML_Run_Report.csv`, qui peut être relu par d'autres que la personne qui l'a exécuté.
 - `Disable-Leaver.ps1` désactive le compte **avant** toute autre modification : l'accès est coupé
   même si une étape suivante échoue. Si un poste non rendu est déclaré, il désactive aussi l'objet
-  ordinateur correspondant (`Set-DeviceStatus.ps1 -Reason NonRendu`) — un compte désactivé ne
+  ordinateur correspondant (`Set-DeviceStatus.ps1 -Reason NonRendu`) : un compte désactivé ne
   bloque pas un poste qui garde une session locale en cache.
 - Toute erreur de l'annuaire arrête le script concerné : plusieurs commandes du module
   `ActiveDirectory` signalent un échec (droits insuffisants, par exemple) sans interrompre le
   script, qui annoncerait sinon un succès. Un Leaver dont la désactivation est refusée est donc en
-  échec, et aucune preuve de départ n'est écrite.
-- Chaque script retourne un objet résultat structuré, et l'orchestrateur n'interrompt jamais un
+  échec et aucune preuve de départ n'est écrite.
+- Chaque script retourne un objet résultat structuré et l'orchestrateur n'interrompt jamais un
   traitement en lot sur une erreur individuelle : la ligne est en échec dans le rapport, les
   suivantes sont traitées.
 - `-WhatIf` supporté de bout en bout (scripts unitaires et orchestrateur) pour dry-run avant
   toute écriture réelle contre l'annuaire.
 - **Fichiers `.ps1`/`.json`/`.csv` en UTF-8 avec BOM** dès leur création, comme le reste du
-  portfolio — Windows PowerShell 5.1 lit mal les accents sans ce marqueur en tête de fichier.
+  portfolio : Windows PowerShell 5.1 lit mal les accents sans ce marqueur en tête de fichier.
 
-## 🌐 V2 — synchronisation Okta
+## 🌐 V2 : synchronisation Okta
 
-**Les 3 scripts sont testés avec succès contre le tenant réel** (`Sync-OktaJoiner.ps1` —
+**Les 3 scripts sont testés avec succès contre le tenant réel** (`Sync-OktaJoiner.ps1` :
 création, idempotence sur relance, résolution et assignation de groupe par nom ;
-`Sync-OktaMover.ps1` — diff de groupes CRM → ERP appliqué correctement ; `Sync-OktaLeaver.ps1` —
+`Sync-OktaMover.ps1` : diff de groupes CRM → ERP appliqué correctement ; `Sync-OktaLeaver.ps1` :
 désactivation confirmée). AD reste la source de vérité ; l'idée est de répercuter chaque
 événement JML vers
 [Okta-SSO-Debug-Lab](https://github.com/Anne-LaureS/Okta-SSO-Debug-Lab) (même tenant, déjà
 configuré) pour que le provisioning AD et l'authentification fédérée restent cohérents. Vérifié
 au préalable : l'API Users Okta (création, désactivation, groupes) fait partie de la Lifecycle
-Management incluse dans le plan Integrator Free utilisé — pas une fonctionnalité entreprise
+Management incluse dans le plan Integrator Free utilisé : pas une fonctionnalité entreprise
 verrouillée, contrairement à l'authentification déléguée AD envisagée puis écartée pour
 AD-LDAP-Bind-Debug-Lab.
 
@@ -536,8 +536,8 @@ AD-LDAP-Bind-Debug-Lab.
 |---|---|---|---|---|
 | Joiner | `New-Joiner.ps1` | [`Sync-OktaJoiner.ps1`](Sync-OktaJoiner.ps1) | `POST /api/v1/users?activate=true` puis `PUT /api/v1/groups/{groupId}/users/{userId}` | Le login Okta doit correspondre à l'UPN AD (`sam@society.local`) pour corréler les deux comptes |
 | Mover | `Update-Mover.ps1` | [`Sync-OktaMover.ps1`](Sync-OktaMover.ps1) | `DELETE /api/v1/groups/{old}/users/{id}` puis `PUT /api/v1/groups/{new}/users/{id}` | Réutilise `department-group-mapping.json` : les groupes Okta doivent porter exactement les mêmes noms que les groupes AD (résolution par nom via l'API, pas de fichier de correspondance séparé) |
-| Leaver | `Disable-Leaver.ps1` | [`Sync-OktaLeaver.ps1`](Sync-OktaLeaver.ps1) | `POST /api/v1/users/{id}/lifecycle/deactivate` | Équivalent fonctionnel de `Disable-ADAccount` — récupérable via réactivation, pas une suppression |
-| DeviceLost / DeviceFound | `Set-DeviceStatus.ps1` | — | — | Hors périmètre : Okta ne gère pas les objets ordinateur AD |
+| Leaver | `Disable-Leaver.ps1` | [`Sync-OktaLeaver.ps1`](Sync-OktaLeaver.ps1) | `POST /api/v1/users/{id}/lifecycle/deactivate` | Équivalent fonctionnel de `Disable-ADAccount` : récupérable via réactivation, pas une suppression |
+| DeviceLost / DeviceFound | `Set-DeviceStatus.ps1` | - | - | Hors périmètre : Okta ne gère pas les objets ordinateur AD |
 
 ### 🔑 Sans jeton d'API : application de service OAuth 2.0 au moindre privilège
 
@@ -551,7 +551,7 @@ créé. Ils passent par une application de service dédiée, `iam-jml-provisioni
 - **Autorisations** : `okta.users.manage` et `okta.groups.manage` seulement.
 - **Rôle d'administration personnalisé** « JML - provisioning » : créer des utilisateurs, activer ou désactiver,
   voir les utilisateurs et les groupes, gérer l'appartenance aux groupes. Il est **limité à un ensemble de
-  ressources** : tous les utilisateurs, et les seuls groupes des départements (CRM-Lecture, ERP-Utilisateur).
+  ressources** : tous les utilisateurs et les seuls groupes des départements (CRM-Lecture, ERP-Utilisateur).
 
 `-ApiToken` reste accepté, en repli explicite seulement.
 
@@ -587,7 +587,7 @@ Mise en place : `okta\New-OktaServiceKey.ps1` (clé au coffre, JWK à déclarer 
 
 ![Sync-OktaLeaver réussi contre le tenant réel](screenshots/okta-leaver-success.png)
 
-**Note pratique validée** : les groupes Okta ne se créent pas automatiquement comme côté AD —
+**Note pratique validée** : les groupes Okta ne se créent pas automatiquement comme côté AD :
 il faut créer manuellement chaque groupe (`Directory > Groups` dans la console Okta) avec
 exactement le même nom que son équivalent AD avant de synchroniser un département donné.
 
